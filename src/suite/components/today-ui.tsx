@@ -52,7 +52,7 @@ const SOURCE_APP_LOGOS: Record<SuiteAppSlug, string> = {
   tides: "/tides-icon.svg",
   turtletime: "/turtletime-icon.svg",
   kraken: "/kraken-icon.svg",
-  shelly: "/shelly-icon.svg",
+  shelly: "/shellhub-icon.svg",
 };
 
 /** Actual product favicon/logo for suite notification rows. */
@@ -524,7 +524,7 @@ export function TodayAskAiCard({
   const body = (
     <>
       <img
-        src="/shelly-icon.svg"
+        src="/shellhub-icon.svg"
         alt=""
         aria-hidden
         className="h-5 w-5 shrink-0 object-contain"
