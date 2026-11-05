@@ -207,6 +207,21 @@ export function SuiteNotificationsProvider({
         })();
       }
 
+      // Watched mail is a ShellStack notification, not a mailbox shortcut.
+      // Ignore legacy Gmail permalinks stored on older notifications too.
+      if (notification.kind === "mail") {
+        const inboxPath = `/activity?notification=${encodeURIComponent(
+          notification.id,
+        )}`;
+        const portal = suiteAppBaseUrl("shellstack");
+        if (window.location.origin === new URL(portal).origin) {
+          router.push(inboxPath);
+        } else {
+          window.location.assign(`${portal}${inboxPath}`);
+        }
+        return;
+      }
+
       const target = resolveSuiteNotificationHref(
         notification.href,
         notification.source_app,

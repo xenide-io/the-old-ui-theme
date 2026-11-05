@@ -332,11 +332,20 @@ export function SuiteAiPanel({
   }, [open, hydrate, chatRevision]);
 
   useEffect(() => {
-    if (open && atBottom) scrollToBottom();
+    // A fresh thread opens at the greeting, not scrolled past it to the presets.
+    if (open && atBottom && (messages.length > 0 || waiting)) scrollToBottom();
   }, [messages, waiting, open, atBottom, scrollToBottom]);
 
   useEffect(() => {
-    if (open) textareaRef.current?.focus();
+    if (!open) return;
+    // Touch devices get the keyboard on an explicit tap only. Focusing on open
+    // pushed the page out of view under the keyboard before the user asked to type.
+    if (
+      typeof matchMedia === "function" &&
+      matchMedia("(pointer: coarse)").matches
+    )
+      return;
+    textareaRef.current?.focus({ preventScroll: true });
   }, [open]);
 
   // Warm the lazily-imported Markdown renderer as soon as the panel opens, so a
@@ -600,8 +609,15 @@ export function SuiteAiPanel({
                 key={preset.label}
                 onClick={() => {
                   setPrompt(preset.prompt);
+                  if (
+                    typeof matchMedia === "function" &&
+                    matchMedia("(pointer: coarse)").matches
+                  )
+                    return;
                   // Defer so Radix returns focus to the trigger first.
-                  window.setTimeout(() => textareaRef.current?.focus());
+                  window.setTimeout(() =>
+                    textareaRef.current?.focus({ preventScroll: true }),
+                  );
                 }}
               >
                 {preset.label}

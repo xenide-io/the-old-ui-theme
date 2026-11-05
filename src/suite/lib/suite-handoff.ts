@@ -214,6 +214,39 @@ function startReturnFlight(cover: HTMLElement): void {
   );
 }
 
+/**
+ * Replaces a legacy app-glyph cover with the current joined-link mark. Covers
+ * can be cached per app origin, so this keeps an older index.html from showing
+ * the old tile while the new bundle is loading.
+ */
+export function normaliseSuiteHandoffCover(): void {
+  const cover = document.getElementById(SUITE_HANDOFF_COVER_ID);
+  if (!cover) return;
+  if (
+    cover.querySelector(
+      "[data-suite-handoff-companion] .suite-handoff-dot",
+    )
+  ) {
+    return;
+  }
+  const styleId = "suite-handoff-join-style";
+  if (!document.getElementById(styleId)) {
+    const style = document.createElement("style");
+    style.id = styleId;
+    style.textContent =
+      "@keyframes suite-handoff-join{0%,100%{transform:translate(3px,3px)}45%,55%{transform:translate(0,0)}}.suite-handoff-dot{animation:suite-handoff-join 2.4s ease-in-out infinite}@media (prefers-reduced-motion:reduce){.suite-handoff-dot{animation:none!important}}";
+    document.head.appendChild(style);
+  }
+  cover.style.background =
+    "radial-gradient(circle at 50% 46%, color-mix(in srgb, var(--ph-brand) 19%, transparent) 0px, color-mix(in srgb, var(--ph-brand) 7%, transparent) 38%, transparent 72%), var(--ph-canvas)";
+  cover.innerHTML =
+    '<span data-suite-handoff-companion style="position:absolute;left:50%;top:50%;width:56px;height:56px;transform:translate(-50%,-50%)">' +
+    '<svg viewBox="0 0 64 64" width="56" height="56" fill="none" aria-hidden="true">' +
+    `<path d="${SUITE_HANDOFF_LINK_PATH}" fill="var(--ph-canvas)" stroke="var(--ph-brand)" stroke-width="3.5" stroke-linejoin="round"/>` +
+    `<path class="suite-handoff-dot" d="${SUITE_HANDOFF_LINK_DOT}" fill="var(--ph-canvas)" stroke="var(--ph-brand)" stroke-width="3.5" stroke-linejoin="round"/>` +
+    "</svg></span>";
+}
+
 export function clearSuiteHandoffCover(): void {
   if (typeof document === "undefined") return;
   forgetHandoff();

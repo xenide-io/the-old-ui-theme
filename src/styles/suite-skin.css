@@ -468,6 +468,21 @@ body {
   justify-content: flex-end;
   gap: 0.625rem;
 }
+.marketing-header__menu {
+  display: none;
+  width: 44px;
+  height: 44px;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border: 1px solid var(--ph-border-control);
+  border-radius: 0.75rem;
+  background: var(--ph-surface-raised);
+  color: var(--ph-text-primary);
+  cursor: pointer;
+}
+.marketing-header__menu svg { width: 20px; height: 20px; }
+.marketing-header__menu:focus-visible { outline: 2px solid var(--ph-accent); outline-offset: 3px; }
 .marketing-button.ph-btn {
   --ph-btn-control-size: 2.75rem;
   min-height: var(--ph-btn-control-size);
@@ -522,6 +537,13 @@ body {
 }
 .marketing-reveal--entered {
   animation: marketing-enter 650ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.marketing-hero-enter {
+  animation: marketing-hero-enter 400ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes marketing-hero-enter {
+  from { transform: translateY(0.5rem); }
+  to { transform: none; }
 }
 @keyframes marketing-enter {
   from {
@@ -610,9 +632,17 @@ body {
     ),
     var(--ph-canvas);
 }
-html[data-marketing-paused] .marketing-landing svg *,
-html[data-marketing-paused] .marketing-landing::before {
+html[data-marketing-paused] .marketing-landing *,
+html[data-marketing-paused] .marketing-landing::before,
+html[data-marketing-paused] .marketing-landing *::before,
+html[data-marketing-paused] .marketing-landing *::after {
   animation-play-state: paused !important;
+}
+html[data-marketing-paused] .marketing-landing :is([data-hero], [data-reveal], .hero-word, .marketing-reveal) {
+  animation: none !important;
+  opacity: 1 !important;
+  transform: none !important;
+  transition: none !important;
 }
 @media (min-width: 640px) {
   .marketing-header__inner {
@@ -630,6 +660,8 @@ html[data-marketing-paused] .marketing-landing::before {
   }
 }
 @media (max-width: 639px) {
+  .marketing-landing #hero-section { padding-top: 2rem; }
+  .marketing-landing .ph-lead { font-size: 1rem; line-height: 1.65; }
   .marketing-header__brand .marketing-brand-name {
     display: none;
   }
@@ -670,30 +702,165 @@ html[data-marketing-paused] .marketing-landing::before {
 
 @media (max-width: 1099px) {
   .marketing-header__inner {
-    flex-wrap: wrap;
-    gap: 0 0.75rem;
-    padding: 0.5rem 1.25rem 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 0.5rem;
+    padding: 0.625rem 1rem;
   }
   .marketing-header__navigation {
-    display: flex;
-    order: 3;
-    flex: 0 0 100%;
+    display: none;
+    grid-column: 1 / -1;
+    grid-row: 2;
     min-width: 0;
-    overflow-x: auto;
-    white-space: nowrap;
-  }
-  .marketing-header__navigation > a {
-    flex-shrink: 0;
-  }
-  .marketing-header__brand {
-    flex: 1;
-  }
-  .marketing-header__actions {
+    white-space: normal;
+    border-top: 1px solid var(--ph-border);
+    padding-block: 0.75rem 0.25rem;
     gap: 0.5rem;
   }
+  .marketing-header__navigation[data-open="true"] {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .marketing-header__navigation > a {
+    min-height: 48px;
+    padding: 0.625rem 0.75rem;
+    background: var(--ph-surface-raised);
+    border: 1px solid var(--ph-border);
+    border-radius: 0.75rem;
+  }
+  .marketing-header__brand {
+    grid-column: 1;
+    grid-row: 1;
+    overflow: hidden;
+  }
+  .marketing-header__actions {
+    grid-column: 2;
+    grid-row: 1;
+    gap: 0.5rem;
+  }
+  .marketing-header__menu { display: inline-flex; grid-column: 3; grid-row: 1; }
 }
+.marketing-showcase {
+  position: relative;
+  isolation: isolate;
+  padding: 1rem 0.75rem 0;
+}
+.marketing-showcase__sheet {
+  position: absolute;
+  z-index: -1;
+  inset: 0.5rem 0.75rem 3rem;
+  border: 1px solid color-mix(in srgb, var(--ph-accent) 30%, var(--ph-border));
+  border-radius: 1.75rem;
+  background: color-mix(in srgb, var(--ph-accent) 12%, var(--ph-canvas));
+  transform: rotate(-3deg);
+}
+.marketing-showcase__paper {
+  overflow: hidden;
+  border: 1px solid var(--ph-border-control);
+  border-radius: 1.5rem;
+  background: var(--ph-surface);
+  box-shadow: 0 1.5rem 4rem color-mix(in srgb, var(--ph-text-primary) 12%, transparent);
+}
+.marketing-showcase__heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding: 1.25rem 1.5rem;
+  border-bottom: 1px solid var(--ph-border);
+}
+.marketing-showcase__label {
+  font: 600 0.625rem/1.5 var(--ph-font-monospace-stack), monospace;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ph-accent);
+}
+.marketing-showcase__heading p {
+  margin-top: 0.25rem;
+  font-size: clamp(1rem, 2vw, 1.375rem);
+  font-weight: 650;
+  letter-spacing: -0.03em;
+  color: var(--ph-text-primary);
+}
+.marketing-showcase__example {
+  border: 1px solid var(--ph-border);
+  border-radius: 999px;
+  padding: 0.375rem 0.625rem;
+  font-size: 0.625rem;
+  color: var(--ph-text-secondary);
+}
+.marketing-showcase__art {
+  position: relative;
+  padding: 1rem;
+  background-image: radial-gradient(color-mix(in srgb, var(--ph-accent) 22%, transparent) 1px, transparent 1px);
+  background-size: 18px 18px;
+  background-color: color-mix(in srgb, var(--ph-accent) 5%, var(--ph-canvas));
+}
+.marketing-showcase__art > svg { display: block; width: 100%; height: auto; }
+.marketing-showcase__note {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  padding: 1rem 1.5rem;
+  border-top: 1px solid var(--ph-border);
+}
+.marketing-showcase__note > svg { flex-shrink: 0; }
+.marketing-showcase__note span { font-size: 0.6875rem; color: var(--ph-text-secondary); }
+.marketing-showcase__note p { margin-top: 0.125rem; font-size: 0.875rem; line-height: 1.5; font-weight: 550; color: var(--ph-text-primary); }
+.marketing-showcase__steps { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.625rem; padding-top: 1.5rem; }
+.marketing-showcase__steps li { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.75rem; color: var(--ph-text-secondary); }
+.marketing-showcase__steps li span { display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border: 1px solid var(--ph-border-control); border-radius: 50%; background: var(--ph-surface); font: 600 0.625rem var(--ph-font-monospace-stack), monospace; color: var(--ph-accent); }
+@media (prefers-reduced-motion: no-preference) {
+  .marketing-showcase__sheet { animation: marketing-paper-settle 700ms ease-out both; }
+}
+@keyframes marketing-paper-settle { from { transform: rotate(0); } to { transform: rotate(-3deg); } }
 .marketing-landing section[id] {
   scroll-margin-top: 7.5rem;
+}
+.marketing-landing :where(h1, h2, h3) {
+  text-wrap: balance;
+}
+.marketing-landing :where(.grid, .flex) > * {
+  min-width: 0;
+}
+.marketing-landing footer a:not(.ph-btn) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
+@media (max-width: 639px) {
+  .marketing-header__brand > a {
+    gap: 0.5rem;
+    font-size: 0.875rem;
+  }
+  .marketing-header__actions .ph-btn-chrome {
+    padding-inline: 0.5rem;
+    font-size: 0.8125rem;
+  }
+  .marketing-header__actions .ph-btn-side-icon { display: none; }
+  .marketing-landing :where(#hero-cta, [data-test="hero-cta"]) {
+    gap: 0.75rem;
+    align-items: stretch;
+  }
+  .marketing-landing :where(#hero-cta, [data-test="hero-cta"]) > .ph-btn {
+    width: 100%;
+  }
+  .marketing-landing .ph-btn-label {
+    white-space: normal;
+  }
+  .marketing-landing .ph-hero-title {
+    font-size: clamp(2rem, 8.5vw, 3rem);
+    line-height: 1.12;
+  }
+  .marketing-landing .ph-section-title {
+    font-size: clamp(1.625rem, 6.5vw, 2.25rem);
+  }
+}
+@media (min-width: 380px) and (max-width: 639px) {
+  .marketing-header__brand .marketing-brand-name {
+    display: inline;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .marketing-reveal--entered {
@@ -702,8 +869,11 @@ html[data-marketing-paused] .marketing-landing::before {
   [data-marketing-art] * {
     animation: none !important;
   }
-  .marketing-landing svg * {
+  .marketing-landing *,
+  .marketing-landing *::before,
+  .marketing-landing *::after {
     animation: none !important;
+    scroll-behavior: auto !important;
   }
   .marketing-landing::before {
     animation: none;

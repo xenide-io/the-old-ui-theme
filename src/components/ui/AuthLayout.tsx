@@ -15,10 +15,6 @@ export interface AuthCardProps extends Omit<ComponentPropsWithoutRef<"section">,
   children: ReactNode;
 }
 
-export interface AuthDividerProps extends ComponentPropsWithoutRef<"div"> {
-  children?: ReactNode;
-}
-
 export function AuthLayout({ brand, footer, aside, children, className, ...props }: AuthLayoutProps) {
   return (
     <div className={cn("ph-auth-layout", aside != null && "ph-auth-layout--split", className)} {...props}>
@@ -46,13 +42,5 @@ export function AuthCard({ title, description, footer, children, className, ...p
       <div className="ph-auth-card__body">{children}</div>
       {footer ? <footer className="ph-auth-card__footer">{footer}</footer> : null}
     </section>
-  );
-}
-
-export function AuthDivider({ children = "or continue with", className, ...props }: AuthDividerProps) {
-  return (
-    <div className={cn("ph-auth-divider", className)} {...props}>
-      <span>{children}</span>
-    </div>
   );
 }

@@ -23,6 +23,10 @@ const HOME_TARGET = 56,
   GAP = 12,
   // Small target gap plus the artwork's transparent headroom.
   CHAT_GAP = 2,
+  CHAT_MAX_WIDTH = 420,
+  CHAT_MAX_HEIGHT = 640,
+  CHAT_COMPACT_MAX_WIDTH = 520,
+  CHAT_COMPACT_BREAKPOINT = 640,
   MENU_SIZE = 368,
   MENU_RADIAL_MIN = 320,
   MENU_FLIGHT = 220,
@@ -438,8 +442,17 @@ export function SuiteFloatingAssistant({
     };
   }, [x, y, target, motion, suspended, bounds]);
 
-  const chatWidth = Math.min(384, width),
-    chatHeight = Math.min(560, Math.max(0, height - HOME_TARGET - CHAT_GAP));
+  // Phones and short windows get a near-full-height conversation instead of a
+  // 560px card floating in the middle of the screen.
+  const chatCompact =
+    width > 0 &&
+    (width < CHAT_COMPACT_BREAKPOINT || height < CHAT_COMPACT_BREAKPOINT);
+  const chatWidth = chatCompact
+    ? Math.min(CHAT_COMPACT_MAX_WIDTH, width)
+    : Math.min(CHAT_MAX_WIDTH, width);
+  const chatHeight = chatCompact
+    ? Math.max(0, height - HOME_TARGET - CHAT_GAP)
+    : Math.min(CHAT_MAX_HEIGHT, Math.max(0, height - HOME_TARGET - CHAT_GAP));
   const chatLeft = (bounds?.left ?? 0) + Math.max(0, width - chatWidth),
     chatTop =
       (bounds?.top ?? 0) +

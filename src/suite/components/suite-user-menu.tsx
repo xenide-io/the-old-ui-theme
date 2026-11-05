@@ -1,9 +1,10 @@
 "use client";
 
-import { ChevronsUpDown, LogOut, Settings } from 'lucide-react';
+import { ChevronsUpDown, HelpCircle, LogOut, Settings } from 'lucide-react';
 import type { ReactNode } from "react";
 
 import { cn } from "../lib/cn";
+import { suiteAppBaseUrl } from "../lib/apps";
 import { useSuiteNavigation } from "../lib/navigation";
 import { DropdownMenu, DropdownItem } from "../../components/ui/DropdownMenu";
 import { Tooltip } from "../../components/ui/Tooltip";
@@ -15,6 +16,8 @@ export interface SuiteUserMenuProps {
   image?: string | null;
   /** Destination for the "Profile settings" item. */
   settingsHref: string;
+  /** Destination for the "Help & guide" item. Defaults to the portal guide. */
+  helpHref?: string;
   onSignOut: () => void;
   /** Fallback letter(s) when there is no avatar image. */
   fallbackInitials?: string;
@@ -47,6 +50,7 @@ export function SuiteUserMenu({
   email,
   image,
   settingsHref,
+  helpHref,
   onSignOut,
   fallbackInitials,
   subtitle,
@@ -161,6 +165,17 @@ export function SuiteUserMenu({
       >
         <Settings className="h-4 w-4 text-ph-mutedtext" aria-hidden />
         Profile settings
+      </DropdownItem>
+      <DropdownItem
+        data-test={`${dataTest}-help`}
+        onClick={() => {
+          const href = helpHref ?? `${suiteAppBaseUrl('shellstack')}/guide`;
+          if (/^https?:\/\//i.test(href)) window.location.assign(href);
+          else router.push(href);
+        }}
+      >
+        <HelpCircle className="h-4 w-4 text-ph-mutedtext" aria-hidden />
+        Help &amp; guide
       </DropdownItem>
       {extraMenuItems}
       <DropdownItem data-test={`${dataTest}-sign-out`} onClick={onSignOut}>

@@ -2,13 +2,14 @@
 
 import {
   useEffect,
+  useId,
   useRef,
   useState,
   type AnchorHTMLAttributes,
   type HTMLAttributes,
   type ReactNode,
 } from "react";
-import { Pause, Play } from 'lucide-react';
+import { Menu, Pause, Play, X } from "lucide-react";
 import { ButtonChrome } from "@/components/ui/ButtonChrome";
 import { cn } from "@/lib/cn";
 
@@ -28,6 +29,9 @@ export function MarketingHeader({
   // (the page background shows through from the first pixel). Only once content
   // scrolls beneath it do we frost it.
   const [scrolled, setScrolled] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const navigationId = useId();
+  const menuButton = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 4);
@@ -41,16 +45,37 @@ export function MarketingHeader({
       {...props}
       data-scrolled={scrolled ? "true" : "false"}
       className={cn("marketing-header", className)}
+      onKeyDown={(event) => {
+        if (event.key !== "Escape" || !menuOpen) return;
+        setMenuOpen(false);
+        menuButton.current?.focus();
+      }}
     >
       <div className="marketing-header__inner">
         <div className="marketing-header__brand">{brand}</div>
         <nav
+          id={navigationId}
           className="marketing-header__navigation"
           aria-label="Product navigation"
+          data-open={menuOpen}
+          onClick={(event) => {
+            if ((event.target as Element).closest("a")) setMenuOpen(false);
+          }}
         >
           {navigation}
         </nav>
         <div className="marketing-header__actions">{actions}</div>
+        <button
+          ref={menuButton}
+          type="button"
+          className="marketing-header__menu"
+          aria-label={menuOpen ? "Close navigation" : "Open navigation"}
+          aria-controls={navigationId}
+          aria-expanded={menuOpen}
+          onClick={() => setMenuOpen((value) => !value)}
+        >
+          {menuOpen ? <X aria-hidden /> : <Menu aria-hidden />}
+        </button>
       </div>
     </header>
   );

@@ -7,7 +7,6 @@ import { cn } from "@/lib/cn";
 /** Anchored floating surface (date picker, colour picker, quick settings). */
 export const Popover = PopoverPrimitive.Root;
 export const PopoverTrigger = PopoverPrimitive.Trigger;
-export const PopoverAnchor = PopoverPrimitive.Anchor;
 export const PopoverClose = PopoverPrimitive.Close;
 
 export const PopoverContent = forwardRef<

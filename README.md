@@ -1,6 +1,6 @@
 # The Old UI
 
-Props-driven React components and theme tokens in the spirit of PostHog’s dashboard chrome — optimized for Next.js demos and small internal tools.
+Props-driven React components and theme tokens in the spirit of PostHog’s dashboard chrome — built for the ShellStack Vite SPAs and the component showcase in `src/app/`.
 
 ## Install
 

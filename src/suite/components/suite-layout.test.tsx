@@ -270,3 +270,19 @@ describe("suite scroll ownership", () => {
     ).toHaveClass("shrink-0");
   });
 });
+
+describe("SuiteAppLayout skip link", () => {
+  it("targets the single main landmark", () => {
+    render(
+      <SuiteAppLayout sidebar={<nav>Sidebar</nav>}>
+        <p>Body</p>
+      </SuiteAppLayout>,
+    );
+
+    expect(screen.getByRole("link", { name: "Skip to content" })).toHaveAttribute(
+      "href",
+      "#main-content",
+    );
+    expect(screen.getByRole("main")).toHaveAttribute("id", "main-content");
+  });
+});

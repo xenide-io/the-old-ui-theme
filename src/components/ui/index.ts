@@ -25,6 +25,8 @@ export {
   MarketingMotionControl,
   MarketingReveal,
 } from "@/components/ui/Marketing";
+export { CompanionMark } from "@/components/ui/CompanionMark";
+export { MarketingShowcase } from "@/components/ui/MarketingShowcase";
 export {
   AiWritingIllustration,
   IntegrationBridgeIllustration,
@@ -64,10 +66,8 @@ export {
 } from "@/components/ui/Loader";
 export {
   AuthCard,
-  AuthDivider,
   AuthLayout,
   type AuthCardProps,
-  type AuthDividerProps,
   type AuthLayoutProps,
 } from "@/components/ui/AuthLayout";
 export {
@@ -123,7 +123,10 @@ export {
   type ModalProps as ModalProps,
   type ModalSize as ModalSize,
 } from "@/components/ui/Modal";
-export { ConfirmDialog, type ConfirmDialogProps } from "@/components/ui/ConfirmDialog";
+export {
+  ConfirmDialog,
+  type ConfirmDialogProps,
+} from "@/components/ui/ConfirmDialog";
 export {
   ModalFrame,
   ModalHeader,
@@ -160,7 +163,6 @@ export {
 } from "@/components/ui/DataTable";
 export {
   Sheet as Sheet,
-  SheetCheckboxCell as SheetCheckboxCell,
   SheetMultiSelectCell as SheetMultiSelectCell,
   SheetNumberCell as SheetNumberCell,
   SheetPill as SheetPill,
@@ -186,7 +188,6 @@ export {
   IconBase as Icon,
   IconByName as IconByName,
   type CanonicalIconName as CanonicalIconName,
-  type IconAliasName as IconAliasName,
   type IconProps as IconProps,
   type IconName as IconName,
 } from "@/components/icons";
@@ -208,7 +209,6 @@ export {
 export { Calendar, type CalendarProps } from "@/components/ui/Calendar";
 export {
   Popover,
-  PopoverAnchor,
   PopoverClose,
   PopoverContent,
   PopoverTrigger,

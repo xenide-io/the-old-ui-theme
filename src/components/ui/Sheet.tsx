@@ -518,42 +518,6 @@ export function SheetSelectCell({
   );
 }
 
-export interface SheetCheckboxCellProps {
-  checked: boolean;
-  onCommit: (checked: boolean) => void | Promise<void>;
-  label: string;
-  disabled?: boolean;
-}
-
-export function SheetCheckboxCell({
-  checked,
-  onCommit,
-  label,
-  disabled,
-}: SheetCheckboxCellProps) {
-  const [state, setState] = useState<CellState>("idle");
-  return (
-    <span className="ph-checkbox-wrap">
-      <input
-        type="checkbox"
-        aria-label={label}
-        aria-invalid={state === "error" || undefined}
-        checked={checked}
-        disabled={disabled || state === "saving"}
-        onChange={(event) =>
-          void runCommit(() => onCommit(event.target.checked), setState)
-        }
-        className={cn(
-          "ph-checkbox",
-          stateClass(state),
-          disabled && "cursor-not-allowed opacity-60",
-        )}
-      />
-      <IconCheck className="ph-checkbox-icon" aria-hidden />
-    </span>
-  );
-}
-
 export interface SheetMultiOption {
   value: string;
   label: string;

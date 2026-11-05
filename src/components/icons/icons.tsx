@@ -566,7 +566,6 @@ for (const [name, Icon] of Object.entries(CANONICAL_ICONS)) {
 }
 
 export type CanonicalIconName = keyof typeof CANONICAL_ICONS;
-export type IconAliasName = keyof typeof PH_ICON_ALIASES;
 export type IconName = keyof typeof PH_ICONS;
 
 export const IconByName = forwardRef<SVGSVGElement, IconProps & { name: IconName }>(function IconByName({ name, ...props }, ref) {

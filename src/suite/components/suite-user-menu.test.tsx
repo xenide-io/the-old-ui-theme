@@ -64,6 +64,13 @@ describe("SuiteUserMenu workspace switching", () => {
     await waitFor(() => expect(trigger).toHaveFocus());
   });
 
+  it("exposes Help & guide in the account menu", async () => {
+    const user = userEvent.setup();
+    fixture();
+    await user.click(screen.getByRole("button", { name: "Account menu" }));
+    expect(screen.getByRole("menuitem", { name: "Help & guide" })).toBeVisible();
+  });
+
   it("keeps sign out available and does not reselect the current workspace", async () => {
     const user = userEvent.setup();
     const { onSelect, onSignOut } = fixture();

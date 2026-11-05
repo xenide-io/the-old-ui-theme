@@ -130,6 +130,31 @@ html {
   /* Root font stays at the initial 1rem; every rem-sized thing scales with it
      (px hairlines deliberately stay crisp). */
   font-size: calc(100% * var(--ph-ui-scale));
+  /* Stop iOS Safari inflating text in landscape. */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+/* iOS Safari zooms the whole page when a focused form control is under 16px,
+   and leaves the page shifted after the keyboard closes. Keep every editable
+   control at 16px or its inherited size on touch devices so focusing a field
+   never rescales the app. Unlayered on purpose: this must win over text-*
+   utilities applied to individual fields. */
+@media (pointer: coarse) {
+  :where(
+      input:not(
+          [type="checkbox"],
+          [type="radio"],
+          [type="range"],
+          [type="file"],
+          [type="color"]
+        ),
+      textarea,
+      select,
+      [contenteditable="true"]
+    ) {
+    font-size: max(1rem, 100%);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2828,24 +2853,6 @@ body {
     @apply border-t px-5 py-4 text-center text-xs text-ph-subtle sm:px-8;
     border-color: var(--ph-border-subtle);
     background: var(--ph-surface-inset);
-  }
-
-  .ph-auth-divider {
-    @apply relative flex items-center justify-center text-[0.6875rem] text-ph-mutedtext;
-  }
-
-  .ph-auth-divider::before {
-    content: "";
-    position: absolute;
-    inset-inline: 0;
-    top: 50%;
-    height: 1px;
-    background: var(--ph-border-subtle);
-  }
-
-  .ph-auth-divider > span {
-    @apply relative px-3;
-    background: var(--ph-surface-raised);
   }
 
   /* Route-friendly settings shell with mobile disclosure navigation. */

@@ -1,6 +1,7 @@
 "use client";
 
 import { FileQuestion, TriangleAlert } from "lucide-react";
+import type { ReactNode } from "react";
 
 import { Button } from "../../components/ui/Button";
 import { cn } from "../lib/cn";
@@ -14,6 +15,8 @@ export interface SuiteErrorPageProps {
   retryLabel?: string;
   homeHref?: string;
   homeLabel?: string;
+  /** Extra content rendered inside the card, below the actions. */
+  footer?: ReactNode;
   className?: string;
   dataTest?: string;
 }
@@ -31,6 +34,7 @@ export function SuiteErrorPage({
   retryLabel = "Try again",
   homeHref,
   homeLabel = "Back to app",
+  footer,
   className,
   dataTest,
 }: SuiteErrorPageProps) {
@@ -89,6 +93,11 @@ export function SuiteErrorPage({
             </Button>
           ) : null}
         </div>
+        {footer ? (
+          <div className="mt-4 text-[length:var(--ph-type-small)] text-ph-subtle">
+            {footer}
+          </div>
+        ) : null}
       </div>
     </main>
   );

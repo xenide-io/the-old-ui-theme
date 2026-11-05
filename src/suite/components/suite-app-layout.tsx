@@ -77,6 +77,12 @@ export function SuiteAppLayout({
         className,
       )}
     >
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-ph-surface focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-ph-ink focus:shadow-lg focus:outline-none"
+      >
+        Skip to content
+      </a>
       <aside
         aria-label="Sidebar"
         className="suite-app-layout__sidebar relative hidden shrink-0 flex-col overflow-visible border-r ease-out lg:flex"

@@ -1,7 +1,10 @@
 import { useEffect } from "react";
 
 import { SUITE_HANDOFF_COVER_ID } from "./app-transition";
-import { playSuiteHandoffEnter } from "./suite-handoff";
+import {
+  normaliseSuiteHandoffCover,
+  playSuiteHandoffEnter,
+} from "./suite-handoff";
 
 const READY_TIMEOUT_MS = 20000;
 
@@ -13,8 +16,9 @@ const READY_TIMEOUT_MS = 20000;
 export function useSuiteHandoffEnter(readySelector?: string): void {
   useEffect(() => {
     if (typeof window === "undefined") return;
-    if (window.location.pathname.startsWith("/auth/portal/callback")) return;
     if (!document.getElementById(SUITE_HANDOFF_COVER_ID)) return;
+    normaliseSuiteHandoffCover();
+    if (window.location.pathname.startsWith("/auth/portal/callback")) return;
     if (typeof requestAnimationFrame !== "function") {
       playSuiteHandoffEnter();
       return;

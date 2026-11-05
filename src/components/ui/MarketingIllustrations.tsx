@@ -1,6 +1,7 @@
 "use client";
 
 import { useId } from "react";
+import { CompanionMark } from "./CompanionMark";
 
 export function AiWritingIllustration({
   title,
@@ -19,7 +20,7 @@ export function AiWritingIllustration({
       viewBox="0 0 560 370"
       className="h-auto w-full"
       role="img"
-      aria-label={`${title}: use /ai and Shelly AI to draft and polish writing`}
+      aria-label={`${title}: draft and polish writing with your AI companion`}
       data-marketing-art
     >
       <defs>
@@ -44,7 +45,7 @@ export function AiWritingIllustration({
           stroke="var(--ph-border)"
         />
         <path d="M18 76h524" stroke="var(--ph-border)" />
-        <image href="/shelly-outline-icon.svg" x="36" y="40" width="24" height="24" />
+        <CompanionMark x="36" y="40" width="24" height="24" />
         <text
           x="70"
           y="57"
@@ -55,7 +56,7 @@ export function AiWritingIllustration({
           {title}
         </text>
         <text x="434" y="57" fontSize="12" fill="var(--ph-text-secondary)">
-          Shelly AI
+          Companion
         </text>
         <rect
           x="38"
@@ -106,7 +107,7 @@ export function AiWritingIllustration({
             fontWeight="700"
             fill="var(--ph-accent)"
           >
-            POLISHED WITH SHELLY
+            A CLEARER DRAFT
           </text>
           {after.map((line, index) => (
             <text
@@ -162,7 +163,7 @@ export function IntegrationBridgeIllustration({
       aria-label={
         calendar
           ? "Choose a calendar event to prefill a TurtleTime entry"
-          : `Shelly Bridge matches connected records with ${appName}`
+          : `Review and match connected records with ${appName}`
       }
       data-marketing-art
     >
@@ -269,7 +270,7 @@ export function IntegrationBridgeIllustration({
           fill="var(--ph-canvas)"
           stroke="var(--ph-selected-border)"
         />
-        <image href="/shelly-outline-icon.svg" x="280" y="165" width="40" height="40" />
+        <CompanionMark x="280" y="165" width="40" height="40" />
         <text
           x="300"
           y="331"
@@ -279,7 +280,7 @@ export function IntegrationBridgeIllustration({
         >
           {calendar
             ? "Prefill details · review · save the entry"
-            : "Shelly Bridge · match the records you want to connect"}
+            : "Bridge · match the records you want to connect"}
         </text>
       </g>
     </svg>
