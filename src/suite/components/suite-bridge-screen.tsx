@@ -181,6 +181,7 @@ export function BridgeScreen({
   activeWorkspaceId = "",
   onWorkspaceChange,
   workspaceSwitcher,
+  headerContent,
   spinner: LoadingSpinner = BrandSpinner,
 }: {
   spinner?: SuiteSpinnerComponent;
@@ -225,6 +226,7 @@ export function BridgeScreen({
   activeWorkspaceId?: string;
   onWorkspaceChange?: (id: string) => void;
   workspaceSwitcher?: ReactNode;
+  headerContent?: ReactNode;
 }) {
   function bridgeId(bridge: { slug: string; label: string }) {
     return `${bridge.slug}:${bridge.label}`;
@@ -329,13 +331,14 @@ export function BridgeScreen({
     };
   }, [connections, loadSetup, selected]);
 
-  const connection = connections.find(
+  const matchingConnections = connections.filter(
     (item) =>
       selected &&
       (item.toolkit_slug.toUpperCase() === selected.slug ||
         item.provider === selected.provider_id) &&
       !["inactive", "revoked"].includes(item.status),
   );
+  const connection = matchingConnections.find((item) => item.status === "active") ?? matchingConnections[0];
 
   function bindingValue(slug: string, key: string) {
     return (
@@ -871,6 +874,7 @@ export function BridgeScreen({
           </div>
         ) : null}
         {error ? <p className="mt-3 text-sm text-ph-danger">{error}</p> : null}
+        {headerContent}
       </SuitePage>
       <div key={activeApp} className="suite-tab-panel-enter flex min-h-0 flex-1 flex-col">
       {loading ? (
