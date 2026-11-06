@@ -121,6 +121,7 @@ export function Modal({
           id={id}
           data-test={panelDataTest}
           className={cn("ph-modal-panel", sizeMap[size], className)}
+          aria-modal="true"
           {...(ariaLabel ? { "aria-label": ariaLabel } : {})}
           {...(ariaLabelledBy ? { "aria-labelledby": ariaLabelledBy } : {})}
           style={zIndex ? { zIndex } : undefined}

@@ -58,7 +58,7 @@ export interface SuiteIntegrationPickerProps {
   categories?: string[];
   onCategoryChange?: (value: string) => void;
   /**
-   * When provided, the "Shelly Bridge only" filter is controlled by the caller
+   * When provided, the "App sync only" filter is controlled by the caller
    * (so it can refetch a bridge-filtered catalogue server-side). When omitted,
    * the picker filters the loaded items locally.
    */
@@ -492,7 +492,7 @@ export function SuiteIntegrationPicker({
     const observer = new IntersectionObserver(
       ([entry]) => {
         // Only auto-load on the rising edge of the sentinel becoming visible.
-        // Without this, shrinking the list (search / category / Shelly Bridge
+        // Without this, shrinking the list (search / category / App sync
         // only) leaves the sentinel pinned in view and each re-armed observer
         // fires again, chain-loading the whole catalog page after page.
         if (!entry.isIntersecting) {
@@ -560,10 +560,10 @@ export function SuiteIntegrationPicker({
               className="ph-toggle"
               checked={bridgeOnly}
               onChange={(event) => setBridgeOnly(event.target.checked)}
-              aria-label="Shelly Bridge only"
+              aria-label="App sync only"
             />
             <Bridge3d className="h-4 w-4 shrink-0 text-ph-subtle" aria-hidden />
-            <span>Shelly Bridge only</span>
+            <span>App sync only</span>
           </label>
           <div
             className={cn("grid md:grid-cols-2", compact ? "gap-2" : "gap-4")}
@@ -837,7 +837,7 @@ export function SuiteIntegrationPicker({
                       {bridgeApps.length > 0 ? (
                         <div
                           className="mt-3 flex flex-wrap items-center gap-1.5"
-                          aria-label="Bridges into ShellStack apps"
+                          aria-label="Syncs into ShellStack apps"
                         >
                           {bridgeApps.map((app) => {
                             const mark = BRIDGE_MARK[app];
@@ -845,7 +845,7 @@ export function SuiteIntegrationPicker({
                             return (
                               <Tooltip
                                 key={app}
-                                content={`Bridges into ${mark.name}`}
+                                content={`Syncs into ${mark.name}`}
                                 side="top"
                               >
                                 <img

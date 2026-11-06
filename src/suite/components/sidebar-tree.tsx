@@ -145,7 +145,7 @@ export function SuiteSidebarTree({ nodes, depth = 0 }: {
             {node.onToggle ? (
               <button type="button" onClick={node.onToggle} aria-expanded={node.expanded}
                 aria-label={`${node.expanded ? "Collapse" : "Expand"} ${node.label}`}
-                className="suite-sidebar-tree-control text-ph-subtle flex h-6 w-5 shrink-0 items-center justify-center rounded focus-visible:outline focus-visible:outline-2 [@media(pointer:coarse)]:min-h-11">
+                className="suite-sidebar-tree-control text-ph-subtle flex h-6 w-5 shrink-0 items-center justify-center rounded focus-visible:outline focus-visible:outline-2 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11">
                 <ChevronRight className={cn("h-3 w-3 transition-transform duration-150 ease-out motion-reduce:transition-none", node.expanded && "rotate-90")} />
               </button>
             ) : <span className="w-5 shrink-0" aria-hidden />}

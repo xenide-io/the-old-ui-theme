@@ -1,5 +1,10 @@
 export { TodayPageFrame } from "./components/today-page-frame";
-export { SuiteCompanion, type CompanionCatalogue, type CompanionCharacter } from "./components/companion";
+export {
+  SuiteCompanion,
+  SuiteCompanionAvatar,
+  type CompanionCatalogue,
+  type CompanionCharacter,
+} from "./components/companion";
 export { SuiteFloatingAssistant } from "./components/floating-assistant";
 export { SuiteSidebarTree, SuiteSidebarSection, SuiteSidebarTreeBranch, type SuiteSidebarTreeNode } from "./components/sidebar-tree";
 export { SuiteSidebarLinks } from "./components/sidebar-links";

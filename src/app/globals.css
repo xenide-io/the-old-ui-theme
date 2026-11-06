@@ -1233,6 +1233,14 @@ body {
     box-shadow: inset 0 1px 0 var(--ph-border);
   }
 
+  /* Touch tablets: sortable headers are 23px tall at desktop density. Give
+     them a full-height tap target without changing mouse layouts. */
+  @media (pointer: coarse) {
+    .ph-table th button {
+      min-height: 2.75rem;
+    }
+  }
+
   .ph-table tbody tr {
     transition: background-color 0.12s ease;
   }
@@ -2969,6 +2977,7 @@ body {
   /* Segmented control — inset track with one raised selected face. */
   .ph-segmented-control {
     display: inline-flex;
+    max-width: 100%;
     gap: 0.125rem;
     padding: 0.1875rem;
     border: 1px solid var(--ph-border-subtle);
@@ -2978,7 +2987,7 @@ body {
   }
 
   .ph-segmented-control__item {
-    @apply relative flex min-h-11 items-center gap-1.5 px-3.5 py-1.5 text-sm font-medium sm:min-h-9;
+    @apply relative flex min-h-11 min-w-0 items-center gap-1.5 px-3.5 py-1.5 text-sm font-medium sm:min-h-9;
     border: 1px solid transparent;
     border-radius: var(--ph-radius-control);
     color: var(--ph-text-secondary);
@@ -2988,6 +2997,23 @@ body {
       border-color var(--ph-motion-fast) ease,
       box-shadow var(--ph-motion-fast) ease,
       transform 80ms ease-out;
+  }
+
+  /* Fold cover displays reach ~280px; tighten the track instead of letting
+     the last segment (Calendar / Completed) clip off-screen. */
+  @media (max-width: 359.98px) {
+    .ph-segmented-control {
+      gap: 0.0625rem;
+      padding: 0.125rem;
+    }
+    .ph-segmented-control .ph-segmented-control__item {
+      padding-inline: 0.4375rem !important;
+      gap: 0.25rem;
+    }
+    /* The icon costs more than the word at fold-cover widths; keep the label. */
+    .ph-segmented-control__item > span[aria-hidden="true"] {
+      display: none !important;
+    }
   }
 
   .ph-segmented-control__item:hover:not([aria-checked="true"]) {

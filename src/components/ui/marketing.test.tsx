@@ -12,6 +12,7 @@ import {
   IntegrationBridgeIllustration,
 } from "./MarketingIllustrations";
 import { MarketingShowcase } from "./MarketingShowcase";
+import { MarketingJournal } from "./MarketingJournal";
 
 afterEach(() => {
   cleanup();
@@ -20,6 +21,35 @@ afterEach(() => {
 });
 
 describe("marketing controls", () => {
+  it("keeps editorial picks and their product-context links in the supplied order", () => {
+    render(
+      <MarketingJournal
+        posts={[
+          {
+            title: "The chosen story",
+            dek: "A useful introduction.",
+            image: "/one.webp",
+            href: "/blog/one?app=tides",
+          },
+          {
+            title: "A practical follow-up",
+            dek: "The next step.",
+            image: "/two.webp",
+            href: "/blog/two?app=tides",
+          },
+        ]}
+      />,
+    );
+    expect(
+      screen
+        .getAllByRole("heading", { level: 3 })
+        .map((heading) => heading.textContent),
+    ).toEqual(["The chosen story", "A practical follow-up"]);
+    expect(screen.getByText("Editor’s pick")).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Read The chosen story" }),
+    ).toHaveAttribute("href", "/blog/one?app=tides");
+  });
   it("opens navigation, closes with Escape and restores focus", async () => {
     const user = userEvent.setup();
     render(
@@ -41,7 +71,7 @@ describe("marketing controls", () => {
     expect(toggle).toHaveAttribute("aria-expanded", "false");
   });
 
-  it("uses companion artwork, never the retired assistant asset", () => {
+  it("keeps shared product artwork free of companion decorations", () => {
     const { container } = render(
       <>
         <AiWritingIllustration
@@ -58,18 +88,41 @@ describe("marketing controls", () => {
         <MarketingShowcase
           label="Preview"
           title="Connected work"
-          note="Your companion"
           steps={["Plan", "Review"]}
         >
           <div>Product art</div>
         </MarketingShowcase>
       </>,
     );
-    expect(container.querySelectorAll('[data-companion="dot"]')).toHaveLength(
-      3,
-    );
+    expect(container.querySelectorAll("[data-companion]")).toHaveLength(0);
+    expect(
+      screen.getByRole("img", {
+        name: "Review and match connected records with Workspace",
+      }),
+    ).toHaveClass("marketing-bridge");
+    expect(container.textContent).toContain("Review the match");
+    expect(container.textContent).toContain("Confirm the link");
     expect(container.querySelector('[href*="shelly-outline"]')).toBeNull();
     expect(container.textContent).not.toMatch(/Shelly AI|POLISHED WITH SHELLY/);
+  });
+
+  it("explains calendar prefilling as a reviewed entry, not automatic logging", () => {
+    const { container } = render(
+      <IntegrationBridgeIllustration
+        appName="Time app"
+        appIcon="/time.svg"
+        recordLabel="Entry"
+        calendar
+      />,
+    );
+    expect(
+      screen.getByRole("img", {
+        name: "Choose a calendar event to prefill a Time app entry",
+      }),
+    ).toBeInTheDocument();
+    expect(container.textContent).toContain("Choose the project, then save");
+    expect(container.textContent).toContain("Save the entry");
+    expect(container.querySelectorAll("[data-companion]")).toHaveLength(0);
   });
 
   it("names navigation and exposes shared focus targets", () => {

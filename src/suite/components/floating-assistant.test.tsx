@@ -83,7 +83,7 @@ it("ignores dragging and old saved coordinates and stays at its fixed home", () 
 it("tucks chat into the artwork's transparent headroom, outside shell stacking contexts", () => {
   const view = render(<SuiteFloatingAssistant {...props} open />);
   const friend = screen.getByRole("button", { name: "Open assistant: Kiki" });
-  const chat = screen.getByRole("dialog", { name: "Kiki companion" });
+  const chat = screen.getByRole("dialog", { name: "Kiki AI teammate" });
   expect(
     Number.parseFloat(chat.style.top) + Number.parseFloat(chat.style.height),
   ).toBe(Number.parseFloat(friend.style.top) - 2);
@@ -112,6 +112,12 @@ it("keeps chat interactive inside modal focus boundaries without losing its draf
   view.rerender(content(true));
   const modal = screen.getByRole("dialog", { name: "Review" });
   await waitFor(() => expect(modal).toContainElement(draft));
+  await waitFor(() =>
+    expect(document.querySelector(".suite-companion-stage")).toHaveAttribute(
+      "data-dialog",
+      "true",
+    ),
+  );
   draft.focus();
   expect(draft).toHaveFocus();
   fireEvent.pointerDown(draft);
@@ -121,6 +127,12 @@ it("keeps chat interactive inside modal focus boundaries without losing its draf
   expect(draft).toHaveValue("Keep this draft");
   view.rerender(content(false));
   await waitFor(() => expect(draft).toBeInTheDocument());
+  await waitFor(() =>
+    expect(document.querySelector(".suite-companion-stage")).toHaveAttribute(
+      "data-dialog",
+      "false",
+    ),
+  );
   expect(screen.getByRole("textbox", { name: "Draft" })).toBe(draft);
   expect(draft).toHaveValue("Keep this draft");
 });

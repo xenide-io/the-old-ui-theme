@@ -438,7 +438,7 @@ export function BridgeScreen({
     <div className="flex h-full min-h-0 flex-col overflow-hidden border-ph-border lg:border-r">
       <div className="shrink-0 border-b border-ph-border p-3">
         <label className="flex h-11 items-center gap-2 rounded-md border border-ph-border bg-ph-surface px-3 focus-within:ring-2 focus-within:ring-ph-brand">
-          <span className="sr-only">Search bridges</span>
+          <span className="sr-only">Search app sync</span>
           <Search className="h-4 w-4 shrink-0 text-ph-subtle" aria-hidden />
           <input
             value={query}
@@ -501,7 +501,7 @@ export function BridgeScreen({
         })}
         {filtered.length === 0 ? (
           <p className="px-2 py-6 text-sm text-ph-subtle">
-            No matching bridges.
+            No matching apps.
           </p>
         ) : null}
       </div>
@@ -734,11 +734,11 @@ export function BridgeScreen({
             id="bridge-mapping-heading"
             className="text-sm font-semibold text-ph-ink"
           >
-            Records this bridge pairs
+            Records this app sync pairs
           </h3>
           <p className="mt-1 max-w-xl text-sm text-ph-subtle">
             {isConnected(connection)
-              ? `Pairing for ${selected.label} is not available yet. This is what the bridge will sync once its adapter lands.`
+              ? `Pairing for ${selected.label} is not available yet. This is what app sync will cover once its adapter lands.`
               : `Connect ${selected.label} to pair each record. Names do not have to match.`}
           </p>
           <div className="mt-3 overflow-hidden rounded-lg border border-ph-border">
@@ -830,8 +830,8 @@ export function BridgeScreen({
     >
       <SuitePage className="suite-bridge-header shrink-0 border-b border-ph-border">
         <SuitePageHeader
-          title="Bridge"
-          description="Connected apps that can be bridged. Each one has its own setup."
+          title="App sync"
+          description="Connected apps that stay in sync. Each one has its own setup."
           dataTest="bridge-page-header"
           sticky={false}
           actions={workspaceSwitcher}
@@ -875,7 +875,7 @@ export function BridgeScreen({
       <div key={activeApp} className="suite-tab-panel-enter flex min-h-0 flex-1 flex-col">
       {loading ? (
         <div className="flex items-center justify-center px-8 py-10">
-          <LoadingSpinner size="lg" label="Loading bridges…" />
+          <LoadingSpinner size="lg" label="Loading app sync…" />
         </div>
       ) : (
         <div className="grid min-h-0 flex-1 overflow-hidden lg:grid-cols-[20rem_minmax(0,1fr)]">
@@ -1610,7 +1610,7 @@ function BridgeAlign({
     target === "tides"
       ? "Pair the container with a Tides project first. Tasks, status, and comments only follow that pair."
       : target === "kraken"
-        ? "Pages copy as plain text. A file bridge attaches files and does not build a second document tree."
+        ? "Pages copy as plain text. File sync attaches files and does not build a second document tree."
         : "Pair clients, projects, and categories by id. Time entries follow the project pair.";
   return (
     <section className="mt-6 rounded-xl border border-ph-border bg-ph-surface">

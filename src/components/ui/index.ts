@@ -25,8 +25,9 @@ export {
   MarketingMotionControl,
   MarketingReveal,
 } from "@/components/ui/Marketing";
-export { CompanionMark } from "@/components/ui/CompanionMark";
 export { MarketingShowcase } from "@/components/ui/MarketingShowcase";
+export { MarketingJournal } from "@/components/ui/MarketingJournal";
+export type { MarketingJournalPost } from "@/components/ui/MarketingJournal";
 export {
   AiWritingIllustration,
   IntegrationBridgeIllustration,

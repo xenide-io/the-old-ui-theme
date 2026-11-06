@@ -149,8 +149,11 @@ export function SuiteFloatingAssistant({
         focused?.focus({ preventScroll: true });
       }
       const element = stage.current;
-      if (element?.showPopover && !element.matches(":popover-open"))
-        element.showPopover();
+      if (element) {
+        element.dataset.dialog = dialogs.length ? "true" : "false";
+        if (element.showPopover && !element.matches(":popover-open"))
+          element.showPopover();
+      }
     };
     foreground();
     const observer = new MutationObserver(foreground);
@@ -519,7 +522,7 @@ export function SuiteFloatingAssistant({
           }}
         >
           <style>{`.suite-companion-stage [data-assistant-avatar][data-hover=true]{animation:suite-friend-hover .42s cubic-bezier(.22,1,.36,1)}.suite-companion-stage [data-assistant-avatar][data-invite=true]{animation:suite-friend-invite 2.4s ease-in-out infinite}.suite-companion-stage [data-assistant-avatar][data-poked=true]{animation:suite-friend-poke .62s cubic-bezier(.22,1,.36,1)}.suite-companion-invite{position:absolute;z-index:3;display:inline-flex;width:76px;align-items:center;justify-content:center;padding:6px 0;border-radius:14px;border:1px solid var(--ph-border);background:var(--ph-surface);color:var(--ph-ink);font-size:11px;font-weight:650;line-height:1.2;box-shadow:0 8px 20px -12px color-mix(in srgb,var(--ph-ink) 45%,transparent);white-space:nowrap;pointer-events:none}.suite-companion-invite::after{content:"";position:absolute;left:50%;bottom:-4px;width:7px;height:7px;transform:translateX(-50%) rotate(45deg);border-right:1px solid var(--ph-border);border-bottom:1px solid var(--ph-border);background:var(--ph-surface)}.suite-companion-invite{pointer-events:none;cursor:default}@keyframes suite-friend-hover{0%,100%{transform:translateY(0) rotate(0)}28%{transform:translateY(-4px) rotate(-4deg)}62%{transform:translateY(-1px) rotate(4deg)}}@keyframes suite-friend-invite{0%,100%{transform:translateY(0) rotate(0)}45%{transform:translateY(-3px) rotate(-2deg)}75%{transform:translateY(-1px) rotate(2deg)}}@keyframes suite-friend-poke{0%{transform:scale(1) rotate(0)}35%{transform:scale(.88) rotate(-6deg)}70%{transform:scale(1.1) rotate(4deg)}100%{transform:scale(1) rotate(0)}}.suite-companion-stage[data-motion=on] [data-cue-motion=push]{animation:suite-push .8s ease-in-out infinite}.suite-companion-stage[data-motion=on] [data-cue-motion=pull]{animation:suite-pull .8s ease-in-out infinite}.suite-companion-particle{position:absolute;left:50%;top:50%;width:5px;height:5px;border-radius:50%;background:var(--ph-accent,var(--ph-brand));animation:suite-particle .8s ease-out both;pointer-events:none}@keyframes suite-push{0%,100%{transform:rotate(-5deg) translateX(-3px)}50%{transform:rotate(6deg) translateX(3px)}}@keyframes suite-pull{0%,100%{transform:rotate(5deg) translateX(3px)}50%{transform:rotate(-6deg) translateX(-3px)}}@keyframes suite-particle{0%{opacity:0;transform:scale(0)}20%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.2)}}.suite-companion-stage[data-motion=on] .suite-companion-menu{animation:suite-menu-in .22s cubic-bezier(.22,1,.36,1) both}.suite-companion-stage[data-motion=on] [data-menu-tool]{animation:suite-tool-in .24s cubic-bezier(.22,1,.36,1) both}.suite-companion-stage[data-motion=off] .suite-companion-menu,.suite-companion-stage[data-motion=off] [data-menu-tool]{animation:none!important}@keyframes suite-menu-in{0%{opacity:0;transform:scale(.9)}100%{opacity:1;transform:scale(1)}}@keyframes suite-tool-in{0%{opacity:0;transform:scale(.62)}100%{opacity:1;transform:scale(1)}}@media(prefers-reduced-motion:reduce){.suite-companion-stage *{animation:none!important}.suite-companion-particle{display:none}}html[data-reduce-motion=true] .suite-companion-stage *{animation:none!important}html[data-reduce-motion=true] .suite-companion-particle{display:none}`}</style>
-          <style>{`.suite-companion-stage::backdrop{background:transparent;pointer-events:none}`}</style>
+          <style>{`.suite-companion-stage::backdrop{background:transparent;pointer-events:none}.suite-companion-stage[data-dialog="true"]>[data-test="assistant-friend"],.suite-companion-stage[data-dialog="true"]>.suite-companion-invite{display:none!important}`}</style>
           <button
             ref={button}
             type="button"
@@ -874,7 +877,7 @@ export function SuiteFloatingAssistant({
           <section
             id="floating-assistant-chat"
             role="dialog"
-            aria-label={`${title} companion`}
+            aria-label={`${title} AI teammate`}
             hidden={!open || !!cue}
             data-test="assistant-chat"
             className="border-ph-border bg-ph-canvas rounded-2xl border shadow-xl"
@@ -893,7 +896,7 @@ export function SuiteFloatingAssistant({
                 {chatAvatar}
                 <div className="min-w-0 flex-1">
                   <p className="text-ph-subtle text-[9px] font-semibold uppercase tracking-[0.14em]">
-                    Companion
+                    AI teammate
                   </p>
                   <h2 className="truncate text-sm font-semibold">{title}</h2>
                   <p className="text-ph-subtle truncate text-xs">{status}</p>

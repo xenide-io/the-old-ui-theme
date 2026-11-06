@@ -1,19 +1,16 @@
 import type { ReactNode } from "react";
-import { CompanionMark } from "./CompanionMark";
 import { cn } from "@/lib/cn";
 
 /** A paper-and-ink display frame; hosts supply product art and truthful example copy. */
 export function MarketingShowcase({
   label,
   title,
-  note,
   steps,
   children,
   className,
 }: {
   label: string;
   title: string;
-  note: string;
   steps: string[];
   children: ReactNode;
   className?: string;
@@ -36,13 +33,6 @@ export function MarketingShowcase({
         </div>
         <div className="marketing-showcase__art" data-marketing-art>
           {children}
-        </div>
-        <div className="marketing-showcase__note">
-          <CompanionMark width={52} height={52} />
-          <div>
-            <span>Your AI companion</span>
-            <p>{note}</p>
-          </div>
         </div>
       </div>
       <ol className="marketing-showcase__steps" aria-label="Product workflow">

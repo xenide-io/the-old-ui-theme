@@ -92,7 +92,7 @@ describe("SuiteIntegrationPicker", () => {
     expect(screen.queryByText("Linear")).not.toBeInTheDocument();
   });
 
-  it("filters to bridge-capable apps when Shelly Bridge only is on", async () => {
+  it("filters to bridge-capable apps when App sync only is on", async () => {
     const user = userEvent.setup();
 
     render(
@@ -119,7 +119,7 @@ describe("SuiteIntegrationPicker", () => {
     expect(screen.getByText("Bridged app")).toBeInTheDocument();
     expect(screen.getByText("Shelly only app")).toBeInTheDocument();
 
-    await user.click(screen.getByLabelText("Shelly Bridge only"));
+    await user.click(screen.getByLabelText("App sync only"));
 
     expect(screen.getByText("Bridged app")).toBeInTheDocument();
     expect(screen.queryByText("Shelly only app")).not.toBeInTheDocument();

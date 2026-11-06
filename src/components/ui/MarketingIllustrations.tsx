@@ -1,7 +1,14 @@
-"use client";
-
 import { useId } from "react";
-import { CompanionMark } from "./CompanionMark";
+import {
+  ArrowDown,
+  ArrowRight,
+  CalendarDays,
+  Check,
+  Clock3,
+  FileText,
+  Link2,
+  Sparkles,
+} from "lucide-react";
 
 export function AiWritingIllustration({
   title,
@@ -20,7 +27,7 @@ export function AiWritingIllustration({
       viewBox="0 0 560 370"
       className="h-auto w-full"
       role="img"
-      aria-label={`${title}: draft and polish writing with your AI companion`}
+      aria-label={`${title}: draft and polish writing in the workspace`}
       data-marketing-art
     >
       <defs>
@@ -45,7 +52,7 @@ export function AiWritingIllustration({
           stroke="var(--ph-border)"
         />
         <path d="M18 76h524" stroke="var(--ph-border)" />
-        <CompanionMark x="36" y="40" width="24" height="24" />
+        <path d="m48 41 2 7 7 2-7 2-2 7-2-7-7-2 7-2Z" fill="var(--ph-accent)" />
         <text
           x="70"
           y="57"
@@ -55,8 +62,8 @@ export function AiWritingIllustration({
         >
           {title}
         </text>
-        <text x="434" y="57" fontSize="12" fill="var(--ph-text-secondary)">
-          Companion
+        <text x="430" y="57" fontSize="12" fill="var(--ph-text-secondary)">
+          Writing tools
         </text>
         <rect
           x="38"
@@ -132,14 +139,11 @@ export function AiWritingIllustration({
           </text>
         </g>
       </g>
-      <g className="marketing-svg-spark" fill="var(--ph-accent)">
-        <path d="m520 12 3 10 10 3-10 3-3 10-3-10-10-3 10-3z" />
-        <path d="m25 310 2 7 7 2-7 2-2 7-2-7-7-2 7-2z" />
-      </g>
     </svg>
   );
 }
 
+/** A readable source → review → destination diagram, not a mascot or a live sync claim. */
 export function IntegrationBridgeIllustration({
   appName,
   appIcon,
@@ -151,138 +155,115 @@ export function IntegrationBridgeIllustration({
   recordLabel: string;
   calendar?: boolean;
 }) {
-  const id = useId().replaceAll(":", "");
-  const rows = calendar
-    ? ["Client catch-up", "10:00 – 11:00", "Meeting notes"]
-    : ["Client", "Project", recordLabel];
+  const RecordIcon = calendar ? Clock3 : FileText;
   return (
-    <svg
-      viewBox="0 0 600 350"
-      className="h-auto w-full"
+    <figure
+      className="marketing-bridge"
       role="img"
       aria-label={
         calendar
-          ? "Choose a calendar event to prefill a TurtleTime entry"
+          ? `Choose a calendar event to prefill a ${appName} entry`
           : `Review and match connected records with ${appName}`
       }
-      data-marketing-art
+      data-test={
+        calendar ? "calendar-entry-illustration" : "bridge-mapping-illustration"
+      }
     >
-      <defs>
-        <radialGradient id={`${id}-bridge`}>
-          <stop stopColor="var(--ph-blue)" stopOpacity=".17" />
-          <stop offset="1" stopColor="var(--ph-blue)" stopOpacity="0" />
-        </radialGradient>
-      </defs>
-      <ellipse
-        cx="300"
-        cy="185"
-        rx="280"
-        ry="160"
-        fill={`url(#${id}-bridge)`}
-      />
-      <g className="marketing-svg-float">
-        <rect
-          x="18"
-          y="55"
-          width="230"
-          height="240"
-          rx="18"
-          fill="var(--ph-surface)"
-          stroke="var(--ph-border)"
-        />
-        <rect
-          x="352"
-          y="55"
-          width="230"
-          height="240"
-          rx="18"
-          fill="var(--ph-surface)"
-          stroke="var(--ph-border)"
-        />
-        <text
-          x="38"
-          y="92"
-          fontSize="17"
-          fontWeight="700"
-          fill="var(--ph-text-primary)"
-        >
-          {calendar ? "Calendar events" : "Connected tools"}
-        </text>
-        <image href={appIcon} x="370" y="72" width="28" height="28" />
-        <text
-          x="410"
-          y="93"
-          fontSize="17"
-          fontWeight="700"
-          fill="var(--ph-text-primary)"
-        >
-          {appName}
-        </text>
-        {rows.map((row, index) => (
-          <g key={row}>
-            <rect
-              x="36"
-              y={119 + index * 48}
-              width="194"
-              height="36"
-              rx="8"
-              fill="var(--ph-muted)"
-            />
-            <text
-              x="50"
-              y={142 + index * 48}
-              fontSize="14"
-              fill="var(--ph-text-secondary)"
-            >
-              {row}
-            </text>
-            <rect
-              x="370"
-              y={119 + index * 48}
-              width="194"
-              height="36"
-              rx="8"
-              fill="var(--ph-muted)"
-            />
-            <text
-              x="384"
-              y={142 + index * 48}
-              fontSize="14"
-              fill="var(--ph-text-primary)"
-            >
-              {calendar && index === 1 ? "1 hour, ready to review" : row}
-            </text>
-            <path
-              className="marketing-svg-thread"
-              d={`M248 ${137 + index * 48}h104`}
-              stroke="var(--ph-accent)"
-              strokeWidth="2"
-              strokeDasharray="5 8"
-            />
-          </g>
-        ))}
-      </g>
-      <g className="marketing-svg-polished">
-        <circle
-          cx="300"
-          cy="185"
-          r="27"
-          fill="var(--ph-canvas)"
-          stroke="var(--ph-selected-border)"
-        />
-        <CompanionMark x="280" y="165" width="40" height="40" />
-        <text
-          x="300"
-          y="331"
-          textAnchor="middle"
-          fontSize="13"
-          fill="var(--ph-text-secondary)"
-        >
+      <div className="marketing-bridge__header" aria-hidden>
+        <span>
+          <Link2 />{" "}
           {calendar
-            ? "Prefill details · review · save the entry"
-            : "Bridge · match the records you want to connect"}
-        </text>
-      </g>
-    </svg>
+            ? "From the diary to the timesheet"
+            : "Keep the context. Lose the retyping."}
+        </span>
+        <span className="marketing-bridge__example">Example workflow</span>
+      </div>
+      <div className="marketing-bridge__canvas" aria-hidden>
+        <div className="marketing-bridge__record marketing-bridge__source">
+          <div className="marketing-bridge__record-heading">
+            {calendar ? <CalendarDays /> : <FileText />}
+            <span>{calendar ? "Calendar event" : "Connected record"}</span>
+          </div>
+          <p className="marketing-bridge__overline">
+            {calendar ? "THU · 12 NOV" : "ATLAS STUDIO"}
+          </p>
+          <p className="marketing-bridge__record-title">
+            {calendar ? "Client catch-up" : "Website refresh"}
+          </p>
+          <p className="marketing-bridge__muted">
+              {calendar ? "10:00 – 11:00" : "Client project · shared context"}
+          </p>
+          <div className="marketing-bridge__source-note">
+            <span>{calendar ? "Meeting notes" : "Attached context"}</span>
+            <p>
+              {calendar
+                ? "Review the handover and next steps."
+                : "The record, project and client stay together."}
+            </p>
+          </div>
+        </div>
+        <div className="marketing-bridge__mapping">
+          <span className="marketing-bridge__connector">
+            <ArrowRight className="marketing-bridge__arrow-right" />
+            <ArrowDown className="marketing-bridge__arrow-down" />
+          </span>
+          <div className="marketing-bridge__review">
+            <span className="marketing-bridge__review-title">
+              <Sparkles /> Review the match
+            </span>
+            {(calendar
+              ? ["Date & time", "Duration", "Meeting notes"]
+              : ["Client", "Project", recordLabel]
+            ).map((field) => (
+              <span className="marketing-bridge__field" key={field}>
+                <Check />
+                {field}
+              </span>
+            ))}
+          </div>
+          <span className="marketing-bridge__connector">
+            <ArrowRight className="marketing-bridge__arrow-right" />
+            <ArrowDown className="marketing-bridge__arrow-down" />
+          </span>
+        </div>
+        <div className="marketing-bridge__record marketing-bridge__destination">
+          <div className="marketing-bridge__record-heading">
+            <img src={appIcon} width="24" height="24" alt="" loading="lazy" />
+            <span>{appName}</span>
+          </div>
+          <p className="marketing-bridge__overline">
+            {calendar
+              ? "PREFILLED ENTRY"
+              : `LINKED ${recordLabel.toUpperCase()}`}
+          </p>
+          <div className="marketing-bridge__result">
+            <RecordIcon />
+              <span>{calendar ? "1:00" : recordLabel}</span>
+          </div>
+          <p className="marketing-bridge__muted">
+            {calendar
+              ? "Client catch-up · Thursday"
+              : "Website refresh · Atlas Studio"}
+          </p>
+          <div className="marketing-bridge__review-note">
+            <Check />
+            {calendar
+              ? "Choose the project, then save"
+              : "Confirm the records to link"}
+          </div>
+        </div>
+      </div>
+      <figcaption className="marketing-bridge__footer" aria-hidden>
+        <span>
+          <b>01</b> {calendar ? "Choose an event" : "Choose a record"}
+        </span>
+        <span>
+          <b>02</b> Review the details
+        </span>
+        <span>
+          <b>03</b> {calendar ? "Save the entry" : "Confirm the link"}
+        </span>
+      </figcaption>
+    </figure>
   );
 }

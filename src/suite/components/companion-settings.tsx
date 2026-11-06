@@ -20,11 +20,11 @@ export function SuiteCompanionSettings() {
   return (
     <div className="space-y-6" data-test="assistant-settings">
       <div>
-        <h2 className="text-ph-ink text-xl font-semibold">Companion</h2>
+        <h2 className="text-ph-ink text-xl font-semibold">AI teammate</h2>
         <p className="text-ph-subtle mt-1 text-sm">
-          One companion character per app. Dot is the default. Your choices are
+          One AI teammate character per app. Dot is the default. Your choices are
           saved to your account across apps and devices. Each app sets the
-          companion colours for its own light and dark themes.
+          teammate colours for its own light and dark themes.
         </p>
       </div>
       <Card>
@@ -32,13 +32,13 @@ export function SuiteCompanionSettings() {
           <Toggle
             checked={preferences.enabled}
             onChange={(event) => update({ enabled: event.target.checked })}
-            label="Show floating friend"
+            label="Show floating teammate"
           />
           <div className="flex items-center gap-4">
             <CompanionAvatar />
             <p className="text-ph-subtle text-sm">
-              48px on your workspace; 32px inside chat. Your friend comes to the
-              action when summoned, then returns home. No dragging needed.
+              48px on your workspace; 32px inside chat. Your teammate comes to
+              the action when summoned, then returns home. No dragging needed.
             </p>
           </div>
           {assetError ? (
@@ -111,7 +111,7 @@ export function SuiteCompanionSettings() {
           <Toggle
             checked={preferences.motion}
             onChange={(event) => update({ motion: event.target.checked })}
-            label="Animate the friend (system reduced motion takes priority)"
+            label="Animate the teammate (system reduced motion takes priority)"
           />
           <div className="flex flex-wrap gap-2">
             <Button onClick={() => openSuiteAskAi()}>Open assistant</Button>

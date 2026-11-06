@@ -39,7 +39,7 @@ describe("Bridge page header", () => {
         spinner={(props) => <BrandSpinner {...props} variant="columns" />}
       />,
     );
-    expect(screen.getByRole("status", { name: "Loading bridges…" })).toHaveAttribute("data-variant", "columns");
+    expect(screen.getByRole("status", { name: "Loading app sync…" })).toHaveAttribute("data-variant", "columns");
     expect(document.querySelector('[data-test="shelly-walking"]')).toBeNull();
   });
   it("uses the shared header without losing app and workspace controls", () => {
@@ -73,7 +73,7 @@ describe("Bridge page header", () => {
       />,
     );
 
-    const header = screen.getByRole("heading", { name: "Bridge" }).closest("header");
+    const header = screen.getByRole("heading", { name: "App sync" }).closest("header");
     expect(header).toHaveClass("suite-page-header");
     // The split panes own scrolling; this title is already fixed above them.
     expect(header).not.toHaveClass("suite-page-header-sticky");
