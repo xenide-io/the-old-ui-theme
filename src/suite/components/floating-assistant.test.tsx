@@ -25,6 +25,15 @@ const props = {
 beforeEach(() => {
   vi.stubGlobal("innerWidth", 1280);
   vi.stubGlobal("innerHeight", 900);
+  // jsdom lacks PointerEvent; fireEvent.pointer* also drops clientX without it.
+  class TestPointerEvent extends MouseEvent {
+    pointerId: number;
+    constructor(type: string, init: MouseEventInit & { pointerId?: number } = {}) {
+      super(type, init);
+      this.pointerId = init.pointerId ?? 0;
+    }
+  }
+  vi.stubGlobal("PointerEvent", TestPointerEvent);
   main = document.createElement("main");
   main.id = "main-content";
   document.body.append(main);
@@ -61,10 +70,18 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-it("ignores dragging and old saved coordinates and stays at its fixed home", () => {
-  const getItem = vi.fn().mockReturnValue(JSON.stringify({ x: 0, y: 0 }));
-  vi.stubGlobal("localStorage", { getItem });
-  render(<SuiteFloatingAssistant {...props} />);
+it("drags the friend across the content area and remembers the home", () => {
+  const store = new Map<string, string>();
+  vi.stubGlobal("sessionStorage", {
+    getItem: (key: string) => store.get(key) ?? null,
+    setItem: (key: string, value: string) => {
+      store.set(key, value);
+    },
+    removeItem: (key: string) => {
+      store.delete(key);
+    },
+  });
+  const view = render(<SuiteFloatingAssistant {...props} />);
   const friend = screen.getByRole("button", { name: "Open assistant: Kiki" });
   expect(friend).toHaveStyle({ left: "1212px", top: "832px" });
   fireEvent.pointerDown(friend, {
@@ -73,20 +90,43 @@ it("ignores dragging and old saved coordinates and stays at its fixed home", () 
     clientX: 1240,
     clientY: 860,
   });
-  fireEvent.pointerMove(friend, { pointerId: 1, clientX: 0, clientY: 0 });
-  fireEvent.pointerUp(friend, { pointerId: 1 });
-  expect(friend).toHaveStyle({ left: "1212px", top: "832px" });
-  expect(friend).toHaveAttribute("draggable", "false");
-  expect(getItem).not.toHaveBeenCalled();
+  fireEvent.pointerMove(window, {
+    pointerId: 1,
+    clientX: 1040,
+    clientY: 740,
+  });
+  fireEvent.pointerUp(window, {
+    pointerId: 1,
+    clientX: 1040,
+    clientY: 740,
+  });
+  const moved = screen.getByRole("button", { name: "Open assistant: Kiki" });
+  // Released near the bottom, so it sticks to that edge instead of the middle.
+  expect(moved).toHaveStyle({ left: "1012px", top: "832px" });
+  expect(store.get("suite:companion-home")).toBe(
+    JSON.stringify({ ox: 720, oy: 764 }),
+  );
+  expect(props.onOpenChange).not.toHaveBeenCalled();
+  view.unmount();
+  render(<SuiteFloatingAssistant {...props} />);
+  expect(
+    screen.getByRole("button", { name: "Open assistant: Kiki" }),
+  ).toHaveStyle({ left: "1012px", top: "832px" });
 });
 
-it("tucks chat into the artwork's transparent headroom, outside shell stacking contexts", () => {
+it("opens a full-height right drawer instead of a floating chat card", () => {
   const view = render(<SuiteFloatingAssistant {...props} open />);
   const friend = screen.getByRole("button", { name: "Open assistant: Kiki" });
-  const chat = screen.getByRole("dialog", { name: "Kiki AI teammate" });
-  expect(
-    Number.parseFloat(chat.style.top) + Number.parseFloat(chat.style.height),
-  ).toBe(Number.parseFloat(friend.style.top) - 2);
+  const drawer = screen.getByRole("dialog", { name: "Kiki AI teammate" });
+  expect(drawer.tagName).toBe("ASIDE");
+  expect(drawer).toHaveStyle({
+    top: "0px",
+    right: "0px",
+    bottom: "0px",
+    width: "420px",
+    height: "100%",
+  });
+  expect(friend).toHaveStyle({ opacity: "0", pointerEvents: "none" });
   expect(view.container).not.toContainElement(friend);
   expect(friend.closest(".suite-companion-stage")).toHaveStyle({
     zIndex: "2147483647",

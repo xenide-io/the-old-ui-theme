@@ -77,13 +77,14 @@ export function companionThemeId(
   return app ? COMPANION_APP_THEMES[app][mode] : undefined;
 }
 
-function readColourMode(): "light" | "dark" {
+/** App theme wins. `note` and `turtletime` are light themes whose ids omit the word "light". */
+export function readColourMode(): "light" | "dark" {
   if (typeof document === "undefined") return "light";
   const root = document.documentElement;
   if (root.classList.contains("dark")) return "dark";
   const theme = root.getAttribute("data-theme")?.toLowerCase() ?? "";
   if (theme.includes("dark")) return "dark";
-  if (theme.includes("light")) return "light";
+  if (theme) return "light";
   return typeof window !== "undefined" &&
     typeof window.matchMedia === "function" &&
     window.matchMedia("(prefers-color-scheme: dark)").matches
@@ -355,11 +356,16 @@ export function SuiteCompanionHost({
       }
       chatAvatar={<CompanionAvatar size={32} />}
     >
-      <div hidden={settingsOpen} className="h-full min-h-0">
+      <div
+        hidden={settingsOpen}
+        className={
+          settingsOpen ? "hidden" : "flex h-full min-h-0 flex-1 flex-col"
+        }
+      >
         {children}
       </div>
       {settingsOpen ? (
-        <div className="h-full overflow-y-auto p-4">
+        <div className="min-h-0 flex-1 overflow-y-auto p-4">
           <SuiteCompanionSettings />
         </div>
       ) : null}

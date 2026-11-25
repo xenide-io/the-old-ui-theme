@@ -27,8 +27,6 @@ import {
 } from "lucide-react";
 
 import { Button } from "../../components/ui/Button";
-import { DropdownItem, DropdownMenu } from "../../components/ui/DropdownMenu";
-import { Tooltip } from "../../components/ui/Tooltip";
 import { trackSuiteEvent } from "../../lib/suite-analytics";
 import { SuiteAiDraftEditor, suiteAiDraftFields } from "./ai-draft-editor";
 import { classifySuiteHref, type SuiteAppSlug } from "../lib/apps";
@@ -257,7 +255,37 @@ export function SuiteAiPanel({
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
   const [editDraft, setEditDraft] = useState("");
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
+  const [presetsOpen, setPresetsOpen] = useState(false);
+  const presetsWrapRef = useRef<HTMLDivElement>(null);
   const waiting = loading || isWaitingForReply;
+
+  useEffect(() => {
+    if (!open) {
+      setPresetsOpen(false);
+      return;
+    }
+    if (!presetsOpen) return;
+    const onPointerDown = (event: PointerEvent) => {
+      if (
+        event.target instanceof Node &&
+        !presetsWrapRef.current?.contains(event.target)
+      ) {
+        setPresetsOpen(false);
+      }
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      event.stopPropagation();
+      setPresetsOpen(false);
+    };
+    window.addEventListener("pointerdown", onPointerDown, true);
+    window.addEventListener("keydown", onKeyDown, true);
+    return () => {
+      window.removeEventListener("pointerdown", onPointerDown, true);
+      window.removeEventListener("keydown", onKeyDown, true);
+    };
+  }, [open, presetsOpen]);
 
   useEffect(() => {
     function onOpen(event: Event) {
@@ -584,60 +612,11 @@ export function SuiteAiPanel({
 
   return (
     <aside
-      className="flex h-full min-h-0 flex-col bg-ph-canvas"
+      className="flex h-full min-h-0 flex-1 flex-col bg-ph-surface"
       data-test="suite-ask-ai-panel"
       aria-label={title}
     >
-      <header className="flex items-center gap-2 px-2 pb-2 pt-2">
-        <h2 className="sr-only">{title}</h2>
-        {presets.length > 0 ? (
-          <DropdownMenu
-            aria-label="Workflows"
-            disabled={waiting || hydrating}
-            data-test="ask-ai-workflows"
-            panelClassName="max-h-80 w-64 overflow-auto"
-            trigger={
-              <span className="ph-btn ph-btn-ghost ph-btn-sm h-9 text-xs text-ph-subtle">
-                <Sparks className="h-3.5 w-3.5" aria-hidden />
-                Workflows
-                <NavArrowDown className="h-3 w-3" aria-hidden />
-              </span>
-            }
-          >
-            {presets.map((preset) => (
-              <DropdownItem
-                key={preset.label}
-                onClick={() => {
-                  setPrompt(preset.prompt);
-                  if (
-                    typeof matchMedia === "function" &&
-                    matchMedia("(pointer: coarse)").matches
-                  )
-                    return;
-                  // Defer so Radix returns focus to the trigger first.
-                  window.setTimeout(() =>
-                    textareaRef.current?.focus({ preventScroll: true }),
-                  );
-                }}
-              >
-                {preset.label}
-              </DropdownItem>
-            ))}
-          </DropdownMenu>
-        ) : null}
-        {messages.length > 0 ? (
-          <button
-            type="button"
-            onClick={() => void handleClear()}
-            disabled={waiting}
-            className="ph-btn ph-btn-ghost ph-btn-sm ml-auto h-9 text-xs text-ph-subtle"
-            data-test="ask-ai-clear"
-          >
-            <Erase className="h-3.5 w-3.5" />
-            Clear
-          </button>
-        ) : null}
-      </header>
+      <h2 className="sr-only">{title}</h2>
 
       <div className="relative min-h-0 flex-1">
         <div
@@ -647,35 +626,35 @@ export function SuiteAiPanel({
           role="log"
           aria-live="polite"
           aria-label="Conversation"
-          className="suite-scroll-lock h-full space-y-5 overflow-y-auto px-2 py-3"
+          className="suite-scroll-lock flex h-full flex-col gap-5 overflow-y-auto px-5 py-5"
         >
           {hydrating && messages.length === 0 ? (
-            <div className="flex items-center gap-2 text-sm text-ph-subtle">
+            <div className="my-auto flex items-center justify-center gap-2 text-sm text-ph-subtle">
               <Spinner className="h-4 w-4 animate-spin" />
               Loading your chat…
             </div>
           ) : null}
 
           {!hydrating && messages.length === 0 && !error ? (
-            <div className="mx-auto mt-4 flex max-w-sm flex-col items-center px-1 text-center">
-              <span className="flex h-10 w-10 items-center justify-center rounded-[var(--ph-radius-surface)] bg-ph-brand/10 text-ph-brand">
-                <Icon className="h-5 w-5" />
-              </span>
-              <p className="mt-3 font-display text-base font-semibold text-ph-ink">
+            <div className="my-auto flex w-full flex-col py-2">
+              <p className="font-display text-base font-semibold text-ph-ink">
                 How can I help?
               </p>
-              <p className="mt-1 text-sm leading-relaxed text-ph-subtle">
+              <p className="mt-1.5 text-sm leading-relaxed text-ph-subtle">
                 {emptyState}
               </p>
               {presets.length > 0 ? (
-                <div className="mt-4 flex w-full flex-col gap-2">
+                <div className="mt-5 flex w-full flex-col gap-2">
+                  <p className="px-0.5 text-[11px] font-semibold uppercase tracking-wider text-ph-mutedtext">
+                    Suggested
+                  </p>
                   {presets.map((preset) => (
                     <button
                       key={preset.label}
                       type="button"
                       onClick={() => void ask(preset.prompt)}
                       disabled={waiting || hydrating}
-                      className="group flex w-full items-center gap-2 rounded-[var(--ph-radius-surface)] border border-ph-border bg-ph-surface px-3 py-2 text-left text-sm text-ph-ink transition-[background-color,border-color,box-shadow] hover:border-[var(--ph-selected-border)] hover:bg-[var(--ph-surface-hover)] focus-visible:outline-hidden focus-visible:shadow-[var(--ph-focus-halo)] disabled:opacity-40"
+                      className="group flex w-full items-center gap-2.5 rounded-xl border border-ph-border bg-ph-surface px-3.5 py-2.5 text-left text-sm text-ph-ink transition-[background-color,border-color,box-shadow] hover:border-[var(--ph-selected-border)] hover:bg-[var(--ph-surface-hover)] focus-visible:outline-hidden focus-visible:shadow-[var(--ph-focus-halo)] disabled:opacity-40"
                     >
                       <Sparks className="h-4 w-4 shrink-0 text-ph-brand" />
                       <span className="min-w-0 flex-1 truncate">
@@ -699,7 +678,7 @@ export function SuiteAiPanel({
                     className="suite-msg-in suite-msg-in--user flex justify-end"
                     data-test="ask-ai-user"
                   >
-                    <div className="w-full max-w-[85%] space-y-2">
+                    <div className="w-full max-w-[90%] space-y-2">
                       <textarea
                         autoFocus
                         value={editDraft}
@@ -720,7 +699,7 @@ export function SuiteAiPanel({
                         }}
                         rows={2}
                         data-test="ask-ai-edit-input"
-                        className="w-full resize-none rounded-2xl rounded-br-md border border-ph-border bg-ph-surface px-3 py-2 text-sm leading-relaxed text-ph-ink outline-hidden focus-visible:border-[var(--ph-selected-border)] focus-visible:shadow-[var(--ph-focus-halo)]"
+                        className="w-full resize-none rounded-2xl border border-ph-border bg-ph-muted/60 px-3.5 py-2 text-sm leading-relaxed text-ph-ink outline-hidden focus-visible:border-[var(--ph-selected-border)] focus-visible:bg-ph-surface focus-visible:shadow-[var(--ph-focus-halo)]"
                       />
                       <div className="flex justify-end gap-2">
                         <button
@@ -750,7 +729,7 @@ export function SuiteAiPanel({
               return (
                 <div
                   key={`user-${index}`}
-                  className="suite-msg-in suite-msg-in--user flex justify-end"
+                  className="suite-msg-in suite-msg-in--user shrink-0 flex justify-end"
                   data-test="ask-ai-user"
                 >
                   <div className="group flex w-full min-w-0 items-end justify-end gap-1.5">
@@ -759,52 +738,45 @@ export function SuiteAiPanel({
                       style={{ visibility: waiting ? "hidden" : undefined }}
                       className="mb-0.5 flex shrink-0 items-center gap-0.5 opacity-100 transition-opacity [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-focus-within:opacity-100 [@media(hover:hover)]:group-hover:opacity-100"
                     >
-                      <Tooltip
-                        content={
+                      <button
+                        type="button"
+                        onClick={() => void handleCopy(index, message.content)}
+                        aria-label={
                           copiedIndex === index
                             ? "Copied to clipboard"
                             : "Copy message"
                         }
-                        side="top"
+                        title={
+                          copiedIndex === index
+                            ? "Copied to clipboard"
+                            : "Copy message"
+                        }
+                        data-test="ask-ai-copy"
+                        className="ph-btn ph-btn-ghost ph-btn-square ph-btn-xs h-7 w-7 text-ph-mutedtext"
                       >
-                        <button
-                          type="button"
-                          onClick={() =>
-                            void handleCopy(index, message.content)
-                          }
-                          aria-label={
-                            copiedIndex === index
-                              ? "Copied to clipboard"
-                              : "Copy message"
-                          }
-                          data-test="ask-ai-copy"
-                          className="ph-btn ph-btn-ghost ph-btn-square ph-btn-xs h-7 w-7 text-ph-mutedtext"
-                        >
-                          {copiedIndex === index ? (
-                            <Check className="h-3.5 w-3.5" />
-                          ) : (
-                            <Copy className="h-3.5 w-3.5" />
-                          )}
-                        </button>
-                      </Tooltip>
-                      <Tooltip content="Edit this message" side="top">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setEditDraft(message.content);
-                            setEditingIndex(index);
-                          }}
-                          aria-label="Edit this message"
-                          data-test="ask-ai-edit"
-                          className="ph-btn ph-btn-ghost ph-btn-square ph-btn-xs h-7 w-7 text-ph-mutedtext"
-                        >
-                          <EditPencil className="h-3.5 w-3.5" />
-                        </button>
-                      </Tooltip>
+                        {copiedIndex === index ? (
+                          <Check className="h-3.5 w-3.5" />
+                        ) : (
+                          <Copy className="h-3.5 w-3.5" />
+                        )}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditDraft(message.content);
+                          setEditingIndex(index);
+                        }}
+                        aria-label="Edit this message"
+                        title="Edit this message"
+                        data-test="ask-ai-edit"
+                        className="ph-btn ph-btn-ghost ph-btn-square ph-btn-xs h-7 w-7 text-ph-mutedtext"
+                      >
+                        <EditPencil className="h-3.5 w-3.5" />
+                      </button>
                     </div>
                     <div
                       data-test="ask-ai-user-bubble"
-                      className="w-fit min-w-0 max-w-[85%] whitespace-pre-wrap break-words rounded-2xl rounded-br-md bg-ph-brand px-3 py-2 text-sm leading-relaxed text-[var(--ph-on-accent)] [overflow-wrap:anywhere]"
+                      className="w-fit min-w-0 max-w-[88%] whitespace-pre-wrap break-words rounded-2xl rounded-tr-md border border-ph-border/80 bg-ph-muted/70 px-3.5 py-2 text-sm leading-relaxed text-ph-ink [overflow-wrap:anywhere]"
                     >
                       {message.content}
                     </div>
@@ -815,17 +787,17 @@ export function SuiteAiPanel({
             return (
               <div
                 key={`assistant-${index}`}
-                className="flex items-end gap-2"
+                className="flex shrink-0 items-start gap-2.5"
                 data-test="ask-ai-assistant"
               >
                 <span
-                  className="suite-msg-avatar mb-0.5 flex h-8 w-8 shrink-0 items-center justify-center text-ph-brand"
+                  className="suite-msg-avatar mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center text-ph-brand"
                   aria-hidden
                 >
-                  <Icon className="h-8 w-8" />
+                  <Icon className="h-7 w-7" />
                 </span>
-                <div className="suite-msg-bubble min-w-0 max-w-[85%] space-y-2">
-                  <div className="rounded-2xl rounded-bl-md bg-ph-muted px-3 py-2 text-sm leading-relaxed text-ph-ink">
+                <div className="suite-msg-bubble min-w-0 flex-1 space-y-2.5 pt-0.5">
+                  <div className="text-sm leading-relaxed text-ph-ink">
                     <Suspense
                       fallback={
                         // The chunk is pre-warmed above, so this only shows on a
@@ -1006,18 +978,18 @@ export function SuiteAiPanel({
           })}
 
           {waiting ? (
-            <div className="flex items-end gap-2" aria-hidden>
+            <div className="flex items-center gap-2.5" aria-hidden>
               <span
-                className="mb-0.5 flex h-8 w-8 shrink-0 items-center justify-center text-ph-brand"
+                className="flex h-7 w-7 shrink-0 items-center justify-center text-ph-brand"
                 data-test="ask-ai-activity-avatar"
               >
                 {ActivityIcon ? (
-                  <ActivityIcon className="h-8 w-8" />
+                  <ActivityIcon className="h-7 w-7" />
                 ) : (
-                  <Icon className="h-6 w-6" />
+                  <Icon className="h-5 w-5" />
                 )}
               </span>
-              <div className="flex items-center gap-1.5 rounded-2xl rounded-bl-md bg-ph-muted px-3 py-2.5">
+              <div className="flex items-center gap-1.5 py-2">
                 <span className="suite-think-dot h-1.5 w-1.5 rounded-full bg-ph-mutedtext" />
                 <span className="suite-think-dot suite-think-dot--2 h-1.5 w-1.5 rounded-full bg-ph-mutedtext" />
                 <span className="suite-think-dot suite-think-dot--3 h-1.5 w-1.5 rounded-full bg-ph-mutedtext" />
@@ -1057,22 +1029,65 @@ export function SuiteAiPanel({
 
         {!atBottom ? (
           <div className="absolute bottom-3 left-1/2 -translate-x-1/2">
-            <Tooltip content="Scroll to latest">
-              <button
-                type="button"
-                onClick={() => scrollToBottom("smooth")}
-                className="ph-btn ph-btn-ghost ph-btn-circle h-9 w-9 border border-ph-border bg-ph-surface text-ph-subtle shadow-[var(--ph-shadow-floating)]"
-                aria-label="Scroll to latest"
-              >
-                <ArrowDown className="h-4 w-4" />
-              </button>
-            </Tooltip>
+            <button
+              type="button"
+              onClick={() => scrollToBottom("smooth")}
+              className="ph-btn ph-btn-ghost ph-btn-circle h-9 w-9 border border-ph-border bg-ph-surface text-ph-subtle shadow-[var(--ph-shadow-floating)]"
+              aria-label="Scroll to latest"
+              title="Scroll to latest"
+            >
+              <ArrowDown className="h-4 w-4" />
+            </button>
           </div>
         ) : null}
       </div>
 
-      <div className="px-2 pt-2 pb-[max(2rem,calc(env(safe-area-inset-bottom)+1rem))]">
-        <div className="suite-ai-composer flex items-end gap-1.5 border bg-ph-surface px-1.5 py-1">
+      <div
+        ref={presetsWrapRef}
+        className="relative shrink-0 border-t border-ph-border bg-ph-surface px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+      >
+        {presetsOpen && presets.length > 0 ? (
+          <div
+            role="menu"
+            aria-label="Workflows"
+            className="absolute right-4 bottom-[calc(100%+0.5rem)] left-4 z-20 max-h-72 overflow-y-auto rounded-xl border border-ph-border bg-ph-surface p-1.5 shadow-[var(--ph-shadow-floating)]"
+          >
+            <p className="px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-ph-mutedtext">
+              Insert prompt template
+            </p>
+            {presets.map((preset) => (
+              <button
+                key={preset.label}
+                type="button"
+                role="menuitem"
+                aria-label={preset.label}
+                onClick={() => {
+                  setPrompt(preset.prompt);
+                  setPresetsOpen(false);
+                  if (
+                    typeof matchMedia === "function" &&
+                    matchMedia("(pointer: coarse)").matches
+                  )
+                    return;
+                  window.setTimeout(() =>
+                    textareaRef.current?.focus({ preventScroll: true }),
+                  );
+                }}
+                className="flex w-full flex-col items-start gap-0.5 rounded-lg px-2.5 py-2 text-left transition-colors hover:bg-[var(--ph-surface-hover)] focus-visible:bg-[var(--ph-surface-hover)] focus-visible:outline-hidden"
+              >
+                <span className="flex w-full items-center gap-1.5 text-sm font-medium text-ph-ink">
+                  <Sparks className="h-3.5 w-3.5 shrink-0 text-ph-brand" aria-hidden />
+                  <span className="truncate">{preset.label}</span>
+                </span>
+                <span className="w-full truncate pl-5 text-xs text-ph-subtle">
+                  {preset.prompt}
+                </span>
+              </button>
+            ))}
+          </div>
+        ) : null}
+
+        <div className="suite-ai-composer rounded-2xl border border-ph-border bg-ph-surface px-3 pt-2.5 pb-2 shadow-xs transition-[border-color,box-shadow] focus-within:border-[var(--ph-selected-border)] focus-within:shadow-[var(--ph-focus-halo)]">
           <label htmlFor={inputId} className="sr-only">
             Ask a question
           </label>
@@ -1088,44 +1103,87 @@ export function SuiteAiPanel({
                 !event.nativeEvent.isComposing
               ) {
                 event.preventDefault();
+                setPresetsOpen(false);
                 void ask(prompt);
               }
             }}
             placeholder="Ask anything…"
             rows={1}
             data-test="ask-ai-input"
-            className="max-h-36 min-h-10 flex-1 resize-none bg-transparent px-1.5 py-2 text-sm leading-relaxed text-ph-ink outline-hidden placeholder:text-ph-mutedtext"
+            className="max-h-36 min-h-10 w-full resize-none bg-transparent text-sm leading-relaxed text-ph-ink outline-hidden placeholder:text-ph-mutedtext"
           />
-          {waiting ? (
-            <Button
-              type="button"
-              variant="neutral"
-              shape="circle"
-              size="sm"
-              onClick={stop}
-              data-test="ask-ai-stop"
-              className="shrink-0"
-              aria-label="Stop generating"
-              tooltip="Stop generating"
-              icon={<Square className="h-3.5 w-3.5 fill-current" />}
-            />
-          ) : (
-            <Button
-              type="button"
-              variant="primary"
-              shape="circle"
-              size="sm"
-              onClick={() => void ask(prompt)}
-              disabled={!prompt.trim()}
-              data-test="ask-ai-send"
-              className="shrink-0"
-              aria-label="Send message"
-              tooltip={
-                prompt.trim() ? "Send message" : "Write a message to send"
-              }
-              icon={<ArrowUp className="h-4 w-4" />}
-            />
-          )}
+          <div className="mt-1 flex h-8 items-center gap-1.5">
+            {messages.length > 0 && presets.length > 0 ? (
+              <button
+                type="button"
+                aria-label="Workflows"
+                aria-haspopup="menu"
+                aria-expanded={presetsOpen}
+                disabled={waiting || hydrating}
+                data-test="ask-ai-workflows"
+                onClick={() => setPresetsOpen((prev) => !prev)}
+                className="ph-btn ph-btn-ghost ph-btn-xs h-7 gap-1.5 rounded-lg px-2 text-xs text-ph-subtle hover:text-ph-ink"
+              >
+                <Sparks className="h-3.5 w-3.5 text-ph-brand" aria-hidden />
+                Workflows
+                <NavArrowDown
+                  className={
+                    presetsOpen
+                      ? "h-3 w-3 transition-transform"
+                      : "h-3 w-3 rotate-180 transition-transform"
+                  }
+                  aria-hidden
+                />
+              </button>
+            ) : null}
+            <div className="ml-auto flex items-center gap-1.5">
+              {messages.length > 0 ? (
+                <button
+                  type="button"
+                  onClick={() => void handleClear()}
+                  disabled={waiting}
+                  data-test="ask-ai-clear"
+                  className="ph-btn ph-btn-ghost ph-btn-xs h-7 gap-1 rounded-lg px-2 text-xs text-ph-subtle hover:text-ph-ink"
+                >
+                  <Erase className="h-3.5 w-3.5" aria-hidden />
+                  Clear
+                </button>
+              ) : null}
+              {waiting ? (
+                <Button
+                  type="button"
+                  variant="neutral"
+                  shape="circle"
+                  size="sm"
+                  onClick={stop}
+                  data-test="ask-ai-stop"
+                  className="shrink-0"
+                  aria-label="Stop generating"
+                  title="Stop generating"
+                  icon={<Square className="h-3.5 w-3.5 fill-current" />}
+                />
+              ) : (
+                <Button
+                  type="button"
+                  variant="primary"
+                  shape="circle"
+                  size="sm"
+                  onClick={() => {
+                    setPresetsOpen(false);
+                    void ask(prompt);
+                  }}
+                  disabled={!prompt.trim()}
+                  data-test="ask-ai-send"
+                  className="shrink-0"
+                  aria-label="Send message"
+                  title={
+                    prompt.trim() ? "Send message" : "Write a message to send"
+                  }
+                  icon={<ArrowUp className="h-4 w-4" />}
+                />
+              )}
+            </div>
+          </div>
         </div>
       </div>
     </aside>

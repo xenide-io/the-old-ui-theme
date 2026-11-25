@@ -13,6 +13,7 @@ import { X, Settings2, ArrowLeft } from "lucide-react";
 import type { CompanionCue } from "./companion-provider";
 
 type Bounds = { left: number; top: number; width: number; height: number };
+type Home = { ox: number; oy: number };
 export type CompanionPalette = {
   bg: string;
   fg: string;
@@ -21,29 +22,117 @@ export type CompanionPalette = {
 const HOME_TARGET = 56,
   MENU_TARGET = 88,
   GAP = 12,
-  // Small target gap plus the artwork's transparent headroom.
-  CHAT_GAP = 2,
-  CHAT_MAX_WIDTH = 420,
-  CHAT_MAX_HEIGHT = 640,
-  CHAT_COMPACT_MAX_WIDTH = 520,
-  CHAT_COMPACT_BREAKPOINT = 640,
+  DRAWER_WIDTH = 420,
+  DRAWER_MIN = 340,
+  DRAWER_MAX = 680,
+  DRAWER_WIDTH_KEY = "suite:assistant-drawer-width",
+  DRAG_THRESHOLD = 6,
+  MAGNET = 72,
+  CORNER = 96,
+  THROW_MS = 160,
+  MAX_THROW = 480,
+  HOME_KEY = "suite:companion-home",
   MENU_SIZE = 368,
   MENU_RADIAL_MIN = 320,
   MENU_FLIGHT = 220,
   MENU_REVEAL = 260;
+
+function readDrawerWidth(): number {
+  try {
+    const raw = Number(localStorage.getItem(DRAWER_WIDTH_KEY));
+    if (Number.isFinite(raw) && raw >= DRAWER_MIN && raw <= DRAWER_MAX)
+      return raw;
+  } catch {
+    /* storage can be unavailable */
+  }
+  return DRAWER_WIDTH;
+}
+
+function writeDrawerWidth(value: number) {
+  try {
+    localStorage.setItem(DRAWER_WIDTH_KEY, String(Math.round(value)));
+  } catch {
+    /* optional */
+  }
+}
+
+function readHome(): Home | null {
+  try {
+    const raw = sessionStorage.getItem(HOME_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<Home>;
+    if (typeof parsed.ox === "number" && typeof parsed.oy === "number")
+      return { ox: parsed.ox, oy: parsed.oy };
+  } catch {
+    /* storage can be unavailable */
+  }
+  return null;
+}
+
+function writeHome(home: Home) {
+  try {
+    sessionStorage.setItem(HOME_KEY, JSON.stringify(home));
+  } catch {
+    /* optional */
+  }
+}
 const DEFAULT_PALETTE: CompanionPalette = {
   bg: "var(--ph-surface)",
   fg: "var(--ph-text-primary)",
   accents: ["var(--ph-accent)", "var(--ph-violet)", "var(--ph-warning)"],
 };
 const clamp = (value: number, max: number) => Math.max(0, Math.min(max, value));
+
+function closest(values: number[], value: number) {
+  let best = values[0] ?? 0;
+  let distance = Infinity;
+  for (const candidate of values) {
+    const gap = Math.abs(candidate - value);
+    if (gap < distance) {
+      distance = gap;
+      best = candidate;
+    }
+  }
+  return best;
+}
+
+function verticalRails(area: Bounds, size: number) {
+  return [0, Math.max(0, area.width - size)];
+}
+
+function horizontalRails(area: Bounds, size: number) {
+  return [0, Math.max(0, area.height - size)];
+}
+
+/** Pull onto a nearby edge. Corners catch both axes. The middle stays free while dragging. */
+function attract(ox: number, oy: number, area: Bounds, size: number): Home {
+  const nx = closest(verticalRails(area, size), ox);
+  const ny = closest(horizontalRails(area, size), oy);
+  return {
+    ox: Math.abs(ox - nx) <= MAGNET ? nx : ox,
+    oy: Math.abs(oy - ny) <= MAGNET ? ny : oy,
+  };
+}
+
+/** Resting place is always an edge or a corner, never the open middle. */
+function dock(ox: number, oy: number, area: Bounds, size: number): Home {
+  const nx = closest(verticalRails(area, size), ox);
+  const ny = closest(horizontalRails(area, size), oy);
+  const dx = Math.abs(ox - nx);
+  const dy = Math.abs(oy - ny);
+  const limitX = Math.max(0, area.width - size);
+  const limitY = Math.max(0, area.height - size);
+  if (dx <= CORNER && dy <= CORNER) return { ox: nx, oy: ny };
+  if (dx <= dy) return { ox: nx, oy: clamp(oy, limitY) };
+  return { ox: clamp(ox, limitX), oy: ny };
+}
 const reduced = () =>
   matchMedia("(prefers-reduced-motion: reduce)").matches ||
   document.documentElement.dataset.reduceMotion === "true";
 const mix = (colour: string, amount: number, base: string) =>
   `color-mix(in srgb, ${colour} ${amount}%, ${base})`;
 
-/** A fixed home and short, action-owned excursions. No free dragging or saved coordinates. */
+/** Thrown between the main area's edges and corners. Stays off the sidebar. */
 export function SuiteFloatingAssistant({
   open,
   onOpenChange,
@@ -81,6 +170,9 @@ export function SuiteFloatingAssistant({
   const menuOpen = cue?.mode === "menu";
   const stage = useRef<HTMLDivElement>(null);
   const [bounds, setBounds] = useState<Bounds | null>(null);
+  const [home, setHome] = useState<Home | null>(null);
+  const [drawerSize, setDrawerSize] = useState(DRAWER_WIDTH);
+  const [dragging, setDragging] = useState(false);
   const [menuReady, setMenuReady] = useState(false);
   const [highlightedTool, setHighlightedTool] = useState<string | null>(null);
   const [hovered, setHovered] = useState(false);
@@ -94,6 +186,21 @@ export function SuiteFloatingAssistant({
     opener = useRef<HTMLElement | null>(null);
   const dismissRef = useRef(onDismissCue);
   dismissRef.current = onDismissCue;
+  const drag = useRef<{
+    pointerId: number;
+    startX: number;
+    startY: number;
+    originX: number;
+    originY: number;
+    moved: boolean;
+  } | null>(null);
+  const placeRef = useRef({ x: 0, y: 0 });
+  const suppressClick = useRef(false);
+
+  useEffect(() => {
+    setHome(readHome());
+    setDrawerSize(readDrawerWidth());
+  }, []);
 
   // One calm invitation per browser session. It never covers the friend and
   // disappears as soon as the chat, a cue or the pointer arrives.
@@ -170,40 +277,70 @@ export function SuiteFloatingAssistant({
   }, [portalRoot]);
 
   useEffect(() => {
-    const main =
-      document.querySelector("main#main-content") ??
-      document.querySelector("#main-content");
-    if (!main) return;
+    const observed = new WeakSet<Element>();
+    let resizeObserver: ResizeObserver | null = null;
     const measure = () => {
-      const r = main.getBoundingClientRect(),
-        v = window.visualViewport;
-      const left = Math.max(r.left, v?.offsetLeft ?? 0) + GAP,
-        top = Math.max(r.top, v?.offsetTop ?? 0) + GAP;
+      const main =
+        document.querySelector("main#main-content") ??
+        document.querySelector("#main-content");
+      const sidebar = document.querySelector("aside[aria-label='Sidebar']");
+      if (resizeObserver) {
+        if (main && !observed.has(main)) {
+          observed.add(main);
+          resizeObserver.observe(main);
+        }
+        if (sidebar && !observed.has(sidebar)) {
+          observed.add(sidebar);
+          resizeObserver.observe(sidebar);
+        }
+      }
+      const v = window.visualViewport,
+        vLeft = v?.offsetLeft ?? 0,
+        vTop = v?.offsetTop ?? 0,
+        vWidth = v?.width ?? window.innerWidth,
+        vHeight = v?.height ?? window.innerHeight;
+      const mainRect = main ? main.getBoundingClientRect() : null;
+      const sidebarRect = sidebar ? sidebar.getBoundingClientRect() : null;
+      const sidebarRight =
+        sidebarRect && sidebarRect.width > 0 && sidebarRect.left <= vLeft + 16
+          ? sidebarRect.right
+          : vLeft;
+      const mainLeft =
+        mainRect && mainRect.width > 0 ? mainRect.left : sidebarRight;
+      const topChrome =
+        mainRect && mainRect.top > vTop && mainRect.top < vTop + vHeight * 0.25
+          ? mainRect.top
+          : vTop;
+      const left = Math.max(vLeft, sidebarRight, mainLeft) + GAP,
+        top = Math.max(vTop, topChrome) + GAP,
+        right = (mainRect && mainRect.width > 0
+          ? Math.min(mainRect.right, vLeft + vWidth)
+          : vLeft + vWidth) - GAP,
+        bottom = vTop + vHeight - GAP;
       setBounds({
         left,
         top,
-        width: Math.max(
-          0,
-          Math.min(r.right, (v?.offsetLeft ?? 0) + (v?.width ?? innerWidth)) -
-            GAP -
-            left,
-        ),
-        height: Math.max(
-          0,
-          Math.min(r.bottom, (v?.offsetTop ?? 0) + (v?.height ?? innerHeight)) -
-            GAP -
-            top,
-        ),
+        width: Math.max(0, right - left),
+        height: Math.max(0, bottom - top),
       });
     };
-    const observer = new ResizeObserver(measure);
-    observer.observe(main);
+    resizeObserver = new ResizeObserver(measure);
+    const mutationObserver = new MutationObserver(() => {
+      const main =
+        document.querySelector("main#main-content") ??
+        document.querySelector("#main-content");
+      const sidebar = document.querySelector("aside[aria-label='Sidebar']");
+      if ((main && !observed.has(main)) || (sidebar && !observed.has(sidebar)))
+        measure();
+    });
+    mutationObserver.observe(document.body, { childList: true, subtree: true });
     window.addEventListener("resize", measure);
     window.visualViewport?.addEventListener("resize", measure);
     window.visualViewport?.addEventListener("scroll", measure);
     measure();
     return () => {
-      observer.disconnect();
+      resizeObserver?.disconnect();
+      mutationObserver.disconnect();
       window.removeEventListener("resize", measure);
       window.visualViewport?.removeEventListener("resize", measure);
       window.visualViewport?.removeEventListener("scroll", measure);
@@ -321,8 +458,14 @@ export function SuiteFloatingAssistant({
   const width = bounds?.width ?? 0,
     height = bounds?.height ?? 0;
   const target = menuOpen ? MENU_TARGET : HOME_TARGET;
-  const homeX = (bounds?.left ?? 0) + Math.max(0, width - target),
-    homeY = (bounds?.top ?? 0) + Math.max(0, height - target);
+  const defaultHomeX = (bounds?.left ?? 0) + Math.max(0, width - target),
+    defaultHomeY = (bounds?.top ?? 0) + Math.max(0, height - target);
+  const homeX = home
+    ? (bounds?.left ?? 0) + clamp(home.ox, Math.max(0, width - target))
+    : defaultHomeX;
+  const homeY = home
+    ? (bounds?.top ?? 0) + clamp(home.oy, Math.max(0, height - target))
+    : defaultHomeY;
   const anchor = cue?.anchor.isConnected
     ? cue.anchor.getBoundingClientRect()
     : null;
@@ -382,6 +525,7 @@ export function SuiteFloatingAssistant({
       : (bounds?.top ?? 0) +
         clamp(centreY - (bounds?.top ?? 0) - target / 2, height - target)
     : homeY;
+  placeRef.current = { x, y };
 
   useLayoutEffect(() => {
     if (!bounds) {
@@ -402,6 +546,8 @@ export function SuiteFloatingAssistant({
       !motion ||
       reduced() ||
       suspended ||
+      dragging ||
+      drag.current ||
       (from.x === x && from.y === y)
     )
       return;
@@ -443,23 +589,19 @@ export function SuiteFloatingAssistant({
       media.removeEventListener("change", stop);
       document.removeEventListener("visibilitychange", stop);
     };
-  }, [x, y, target, motion, suspended, bounds]);
+  }, [x, y, target, motion, suspended, bounds, dragging]);
 
-  // Phones and short windows get a near-full-height conversation instead of a
-  // 560px card floating in the middle of the screen.
-  const chatCompact =
-    width > 0 &&
-    (width < CHAT_COMPACT_BREAKPOINT || height < CHAT_COMPACT_BREAKPOINT);
-  const chatWidth = chatCompact
-    ? Math.min(CHAT_COMPACT_MAX_WIDTH, width)
-    : Math.min(CHAT_MAX_WIDTH, width);
-  const chatHeight = chatCompact
-    ? Math.max(0, height - HOME_TARGET - CHAT_GAP)
-    : Math.min(CHAT_MAX_HEIGHT, Math.max(0, height - HOME_TARGET - CHAT_GAP));
-  const chatLeft = (bounds?.left ?? 0) + Math.max(0, width - chatWidth),
-    chatTop =
-      (bounds?.top ?? 0) +
-      Math.max(0, height - HOME_TARGET - CHAT_GAP - chatHeight);
+  const viewportWidth =
+    typeof window !== "undefined"
+      ? (window.visualViewport?.width ?? window.innerWidth)
+      : DRAWER_WIDTH;
+  const drawerWidth =
+    viewportWidth < 640
+      ? viewportWidth
+      : Math.min(
+          Math.max(DRAWER_MIN, Math.min(DRAWER_MAX, drawerSize)),
+          Math.max(DRAWER_MIN, viewportWidth - 48),
+        );
   const menuAccents = palette.accents.length
     ? palette.accents
     : DEFAULT_PALETTE.accents;
@@ -538,7 +680,7 @@ export function SuiteFloatingAssistant({
             aria-controls={
               cue?.mode === "menu"
                 ? "assistant-context-menu"
-                : "floating-assistant-chat"
+                : "floating-assistant-drawer"
             }
             title={cue?.label ?? status}
             className="rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ph-brand"
@@ -548,9 +690,14 @@ export function SuiteFloatingAssistant({
               top: y,
               width: target,
               height: target,
-              zIndex: 2,
-              pointerEvents: cue && cue.mode !== "menu" ? "none" : "auto",
-              cursor: "pointer",
+              zIndex: 4,
+              opacity: open && !cue ? 0 : 1,
+              pointerEvents:
+                (open && !cue) || (cue && cue.mode !== "menu")
+                  ? "none"
+                  : "auto",
+              cursor: dragging ? "grabbing" : "grab",
+              touchAction: "none",
               display: "grid",
               placeItems: "center",
               background: "transparent",
@@ -558,10 +705,116 @@ export function SuiteFloatingAssistant({
               padding: menuOpen ? 8 : 4,
             }}
             onPointerEnter={() => setHovered(true)}
-            onPointerLeave={() => setHovered(false)}
+            onPointerLeave={() => {
+              if (!dragging) setHovered(false);
+            }}
             onFocus={() => setHovered(true)}
             onBlur={() => setHovered(false)}
+            onPointerDown={(event) => {
+              if ((event.button ?? 0) !== 0 || cue || !bounds) return;
+              if (
+                typeof event.clientX !== "number" ||
+                Number.isNaN(event.clientX)
+              )
+                return;
+              const pointerId = event.pointerId ?? 1;
+              const startX = event.clientX;
+              const startY = event.clientY;
+              const originX = placeRef.current.x;
+              const originY = placeRef.current.y;
+              const area = bounds;
+              const size = target;
+              let moved = false;
+              const samples = [{ x: startX, y: startY, t: performance.now() }];
+              drag.current = {
+                pointerId,
+                startX,
+                startY,
+                originX,
+                originY,
+                moved: false,
+              };
+              try {
+                event.currentTarget.setPointerCapture(pointerId);
+              } catch {
+                /* optional */
+              }
+              const raw = (clientX: number, clientY: number): Home => ({
+                ox: clamp(
+                  originX + clientX - startX - area.left,
+                  area.width - size,
+                ),
+                oy: clamp(
+                  originY + clientY - startY - area.top,
+                  area.height - size,
+                ),
+              });
+              const show = (next: Home) => setHome(next);
+              const onMove = (move: PointerEvent) => {
+                if (move.pointerId !== pointerId) return;
+                if (
+                  !moved &&
+                  Math.hypot(move.clientX - startX, move.clientY - startY) <
+                    DRAG_THRESHOLD
+                )
+                  return;
+                moved = true;
+                if (drag.current) drag.current.moved = true;
+                suppressClick.current = true;
+                setDragging(true);
+                setInvite(false);
+                samples.push({
+                  x: move.clientX,
+                  y: move.clientY,
+                  t: performance.now(),
+                });
+                if (samples.length > 5) samples.shift();
+                const point = raw(move.clientX, move.clientY);
+                show(attract(point.ox, point.oy, area, size));
+              };
+              const onUp = (up: PointerEvent) => {
+                if (up.pointerId !== pointerId) return;
+                window.removeEventListener("pointermove", onMove);
+                window.removeEventListener("pointerup", onUp);
+                window.removeEventListener("pointercancel", onUp);
+                drag.current = null;
+                setDragging(false);
+                if (!moved) return;
+                const point = raw(up.clientX, up.clientY);
+                const first = samples[0];
+                const last = samples[samples.length - 1];
+                const dt = last.t - first.t;
+                const vx = dt >= 24 ? (last.x - first.x) / dt : 0;
+                const vy = dt >= 24 ? (last.y - first.y) / dt : 0;
+                const speed = Math.hypot(vx, vy);
+                const dist = Math.min(MAX_THROW, speed * THROW_MS);
+                const projected = speed
+                  ? {
+                      ox: clamp(
+                        point.ox + (vx / speed) * dist,
+                        area.width - size,
+                      ),
+                      oy: clamp(
+                        point.oy + (vy / speed) * dist,
+                        area.height - size,
+                      ),
+                    }
+                  : point;
+                const settled = reduced()
+                  ? dock(point.ox, point.oy, area, size)
+                  : dock(projected.ox, projected.oy, area, size);
+                show(settled);
+                writeHome(settled);
+              };
+              window.addEventListener("pointermove", onMove);
+              window.addEventListener("pointerup", onUp);
+              window.addEventListener("pointercancel", onUp);
+            }}
             onClick={() => {
+              if (suppressClick.current) {
+                suppressClick.current = false;
+                return;
+              }
               if (cue) onDismissCue?.();
               else {
                 setInvite(false);
@@ -874,69 +1127,129 @@ export function SuiteFloatingAssistant({
               })}
             </div>
           ) : null}
-          <section
-            id="floating-assistant-chat"
+          <aside
+            id="floating-assistant-drawer"
             role="dialog"
+            aria-modal="false"
             aria-label={`${title} AI teammate`}
             hidden={!open || !!cue}
             data-test="assistant-chat"
-            className="border-ph-border bg-ph-canvas rounded-2xl border shadow-xl"
+            data-testid="assistant-chat"
+            className="border-ph-border bg-ph-surface border-l shadow-[var(--ph-drawer-shadow)]"
             style={{
               position: "absolute",
-              left: chatLeft,
-              top: chatTop,
-              width: chatWidth,
-              height: chatHeight,
+              top: 0,
+              right: 0,
+              bottom: 0,
+              width: viewportWidth < 640 ? "100%" : drawerWidth,
+              height: "100%",
               pointerEvents: "auto",
               overflow: "hidden",
+              display: open && !cue ? "flex" : undefined,
+              flexDirection: "column",
+              zIndex: 3,
             }}
           >
-            <div className="flex h-full min-h-0 flex-col">
-              <header className="border-ph-border flex shrink-0 items-center gap-2 border-b px-3 py-2">
-                {chatAvatar}
-                <div className="min-w-0 flex-1">
-                  <p className="text-ph-subtle text-[9px] font-semibold uppercase tracking-[0.14em]">
-                    AI teammate
-                  </p>
-                  <h2 className="truncate text-sm font-semibold">{title}</h2>
-                  <p className="text-ph-subtle truncate text-xs">{status}</p>
-                </div>
-                <button
-                  type="button"
-                  aria-label={
-                    settingsOpen
-                      ? "Back to conversation"
-                      : "Appearance and character"
-                  }
-                  title={
-                    settingsOpen
-                      ? "Back to conversation"
-                      : "Appearance & character"
-                  }
-                  onClick={onSettings}
-                  hidden={!onSettings}
-                  className="ph-btn ph-btn-ghost"
-                  style={{ minWidth: 44, minHeight: 44 }}
-                >
-                  {settingsOpen ? (
-                    <ArrowLeft size={18} />
-                  ) : (
-                    <Settings2 size={18} />
-                  )}
-                </button>
-                <button
-                  type="button"
-                  aria-label="Close assistant"
-                  onClick={() => onOpenChange(false)}
-                  className="ph-btn ph-btn-ghost"
-                  style={{ minWidth: 44, minHeight: 44 }}
-                >
-                  <X size={18} />
-                </button>
-              </header>
-              <div className="min-h-0 flex-1">{children}</div>
-            </div>
-          </section>
+            {viewportWidth >= 640 ? (
+              <div
+                role="separator"
+                aria-orientation="vertical"
+                aria-label="Resize assistant drawer"
+                tabIndex={0}
+                className="hover:bg-ph-brand/40 active:bg-ph-brand/60 absolute top-0 left-0 z-10 h-full w-1 cursor-col-resize transition-all hover:w-1.5"
+                onKeyDown={(event) => {
+                  if (event.key !== "ArrowLeft" && event.key !== "ArrowRight")
+                    return;
+                  event.preventDefault();
+                  const delta = event.key === "ArrowLeft" ? 24 : -24;
+                  const next = Math.max(
+                    DRAWER_MIN,
+                    Math.min(
+                      Math.min(DRAWER_MAX, viewportWidth - 48),
+                      drawerWidth + delta,
+                    ),
+                  );
+                  setDrawerSize(next);
+                  writeDrawerWidth(next);
+                }}
+                onPointerDown={(event) => {
+                  if ((event.button ?? 0) !== 0) return;
+                  event.preventDefault();
+                  const startX = event.clientX;
+                  const startWidth = drawerWidth;
+                  const maxAllowed = Math.min(DRAWER_MAX, viewportWidth - 48);
+                  document.body.style.cursor = "col-resize";
+                  document.body.style.userSelect = "none";
+                  const onMove = (move: PointerEvent) => {
+                    const next = Math.max(
+                      DRAWER_MIN,
+                      Math.min(maxAllowed, startWidth + (startX - move.clientX)),
+                    );
+                    setDrawerSize(next);
+                  };
+                  const onEnd = (end: PointerEvent) => {
+                    window.removeEventListener("pointermove", onMove, true);
+                    window.removeEventListener("pointerup", onEnd, true);
+                    window.removeEventListener("pointercancel", onEnd, true);
+                    document.body.style.cursor = "";
+                    document.body.style.userSelect = "";
+                    const next = Math.max(
+                      DRAWER_MIN,
+                      Math.min(maxAllowed, startWidth + (startX - end.clientX)),
+                    );
+                    setDrawerSize(next);
+                    writeDrawerWidth(next);
+                  };
+                  window.addEventListener("pointermove", onMove, true);
+                  window.addEventListener("pointerup", onEnd, true);
+                  window.addEventListener("pointercancel", onEnd, true);
+                }}
+              />
+            ) : null}
+            <header className="border-ph-border flex h-14 shrink-0 items-center gap-2.5 border-b px-4">
+              {chatAvatar}
+              <div className="min-w-0 flex-1">
+                <h2 className="text-ph-ink truncate text-sm leading-tight font-semibold">
+                  {title}
+                </h2>
+                <p className="text-ph-subtle mt-0.5 truncate text-xs leading-tight">
+                  {status}
+                </p>
+              </div>
+              <button
+                type="button"
+                aria-label={
+                  settingsOpen
+                    ? "Back to conversation"
+                    : "Appearance and character"
+                }
+                title={
+                  settingsOpen
+                    ? "Back to conversation"
+                    : "Appearance & character"
+                }
+                onClick={onSettings}
+                hidden={!onSettings}
+                className="ph-btn ph-btn-ghost ph-btn-square ph-btn-sm h-9 w-9 text-ph-subtle"
+              >
+                {settingsOpen ? (
+                  <ArrowLeft size={16} />
+                ) : (
+                  <Settings2 size={16} />
+                )}
+              </button>
+              <button
+                type="button"
+                aria-label="Close assistant"
+                title="Close"
+                onClick={() => onOpenChange(false)}
+                className="ph-btn ph-btn-ghost ph-btn-square ph-btn-sm h-9 w-9 text-ph-subtle"
+              >
+                <X size={16} />
+              </button>
+            </header>
+            <div className="flex min-h-0 flex-1 flex-col">{children}</div>
+          </aside>
         </div>,
         portalRoot,
       )
