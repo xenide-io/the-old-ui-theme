@@ -203,11 +203,11 @@ export function SuiteSidebarSection({ id, label, expanded, onToggle, actions, ch
 }) {
   return (
     <section id={id} className="mb-0.5">
-      <div className="flex items-center justify-between px-1 pt-3 pb-1">
+      <div className="suite-sidebar-section__header flex items-center justify-between gap-1 px-1 pt-3 pb-1">
         <button type="button" onClick={onToggle} aria-expanded={expanded} aria-controls={`${id}-content`}
-          className="suite-sidebar-tree-control text-ph-mutedtext -mx-1 flex items-center gap-1 rounded px-1 text-xs font-semibold focus-visible:outline focus-visible:outline-2 [@media(pointer:coarse)]:min-h-11">
-          <ChevronRight className={cn("h-3 w-3 transition-transform duration-150 ease-out motion-reduce:transition-none", expanded && "rotate-90")} />
-          {label}
+          className="suite-sidebar-tree-control suite-sidebar-section__toggle group/section text-ph-mutedtext flex min-h-6 min-w-0 flex-1 items-center gap-1 rounded-md px-1.5 text-left text-xs font-semibold focus-visible:outline focus-visible:outline-2 [@media(pointer:coarse)]:min-h-11">
+          <span className="truncate">{label}</span>
+          <ChevronRight aria-hidden className={cn("suite-sidebar-section__chevron ml-auto h-3 w-3 shrink-0 transition-[transform,opacity] duration-150 ease-out motion-reduce:transition-none", expanded && "rotate-90")} />
         </button>
         {actions}
       </div>

@@ -25,6 +25,23 @@ it("applies the shared sidebar hover background only to unselected destinations"
     expect(matchesHover, `${className} ${attribute}`).toBe(!selected);
   }
   expect(skin.toString()).not.toContain(".suite-sidebar-tree-row.ph-nav-highlight:hover");
+
+  // ShellHub and Kraken omit .suite-tree-navigation; .suite-sidebar itself must match.
+  const plainSidebar = document.createElement("div");
+  plainSidebar.className = "suite-sidebar";
+  plainSidebar.innerHTML =
+    '<a class="suite-sidebar-link" data-hover>Home</a><a class="suite-sidebar-link" data-hover aria-current="page">Current</a>';
+  const [idleLink, currentLink] = Array.from(plainSidebar.children);
+  expect(
+    hoverRule.selectors.some((selector) =>
+      idleLink.matches(selector.replaceAll(":hover", "[data-hover]")),
+    ),
+  ).toBe(true);
+  expect(
+    hoverRule.selectors.some((selector) =>
+      currentLink.matches(selector.replaceAll(":hover", "[data-hover]")),
+    ),
+  ).toBe(false);
 });
 
 it("moves the selected-row pill instantly instead of sliding", () => {
@@ -34,6 +51,21 @@ it("moves the selected-row pill instantly instead of sliding", () => {
   expect(indicator.nodes.some((node) => node.type === "decl" && node.prop === "transition")).toBe(false);
   const nav = readFileSync(resolve("src/suite/components/suite-sidebar.tsx"), "utf8");
   expect(nav).not.toContain("transition-[transform,width,height]");
+});
+
+it("shrinks the UI only for app-shell pages on mouse or trackpad devices", () => {
+  const scales: { media: string; selector: string; value: string }[] = [];
+  skin.walkDecls("--ph-ui-scale", (decl) => {
+    const rule = decl.parent as Rule;
+    const media = rule.parent?.type === "atrule" ? (rule.parent as { params: string }).params : "";
+    scales.push({ media, selector: rule.selector, value: decl.value });
+  });
+  expect(scales.length).toBeGreaterThan(0);
+  for (const scale of scales) {
+    expect(scale.media).toContain("pointer: fine");
+    expect(scale.selector).toBe("html:has(.suite-app-layout)");
+    expect(Number(scale.value)).toBeLessThan(1);
+  }
 });
 
 it("keeps the route entrance short and free of travel", () => {

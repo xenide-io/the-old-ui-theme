@@ -62,7 +62,7 @@ describe("SuiteCompanionAvatar", () => {
     expect(avatar.style.height).toBe("32px");
     expect(avatar.style.borderRadius).toBe("9999px");
     expect(avatar.style.overflow).toBe("hidden");
-    expect(avatar.style.background).toBe("rgb(255, 255, 255)");
+    expect(avatar.style.backgroundColor).toBe("rgb(255, 255, 255)");
     expect(avatar.style.color).toBe("rgb(17, 17, 17)");
     expect(avatar).toHaveAttribute("data-companion", "dot");
 

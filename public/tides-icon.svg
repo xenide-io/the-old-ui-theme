@@ -18,16 +18,16 @@
   </style>
   <defs>
     <linearGradient id="tile" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#a63bb5" />
-      <stop offset="1" stop-color="#7e2180" />
+      <stop stop-color="#a854a2" />
+      <stop offset="0.52" stop-color="#93458d" />
+      <stop offset="1" stop-color="#80397b" />
     </linearGradient>
     <clipPath id="tile-clip">
       <rect x="4" y="4" width="56" height="56" rx="16" />
     </clipPath>
   </defs>
   <rect x="4" y="4" width="56" height="56" rx="16" fill="url(#tile)" />
-  <rect x="4" y="4" width="56" height="56" rx="16" fill="none" stroke="#5c1760" stroke-opacity="0.55" stroke-width="1.5" />
-  <rect x="5.5" y="5.5" width="53" height="53" rx="14.5" fill="none" stroke="#ffffff" stroke-opacity="0.22" stroke-width="1" />
+  <rect x="4" y="4" width="56" height="56" rx="16" fill="none" stroke="#4f1c4b" stroke-opacity="0.45" stroke-width="1.25" />
   <g clip-path="url(#tile-clip)">
     <rect class="bar" x="14.5" y="18" width="9" height="24" rx="4.5" fill="#57a8f5" />
     <rect class="bar bar-2" x="27.5" y="16" width="9" height="30" rx="4.5" fill="#f2735c" />

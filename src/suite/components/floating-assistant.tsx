@@ -178,6 +178,7 @@ export function SuiteFloatingAssistant({
   const [hovered, setHovered] = useState(false);
   const [invite, setInvite] = useState(false);
   const [poked, setPoked] = useState(false);
+  const [landed, setLanded] = useState(false);
   const [, remeasure] = useState(0);
   const button = useRef<HTMLButtonElement>(null),
     menu = useRef<HTMLDivElement>(null);
@@ -226,9 +227,41 @@ export function SuiteFloatingAssistant({
 
   useEffect(() => {
     if (!poked) return;
-    const timer = setTimeout(() => setPoked(false), 650);
+    const timer = setTimeout(() => setPoked(false), 700);
     return () => clearTimeout(timer);
   }, [poked]);
+
+  useEffect(() => {
+    if (!landed) return;
+    const timer = setTimeout(() => setLanded(false), 620);
+    return () => clearTimeout(timer);
+  }, [landed]);
+
+  // The friend's face leans towards the pointer (one rAF-throttled listener).
+  useEffect(() => {
+    if (!motion || suspended) return;
+    let frame = 0;
+    let point: { x: number; y: number } | null = null;
+    const apply = () => {
+      frame = 0;
+      const node = button.current;
+      if (!node || !point || reduced()) return;
+      const rect = node.getBoundingClientRect();
+      const look = (delta: number) =>
+        Math.max(-1, Math.min(1, delta / 240)).toFixed(2);
+      node.style.setProperty("--look-x", look(point.x - rect.left - rect.width / 2));
+      node.style.setProperty("--look-y", look(point.y - rect.top - rect.height / 2));
+    };
+    const onMove = (event: PointerEvent) => {
+      point = { x: event.clientX, y: event.clientY };
+      frame ||= requestAnimationFrame(apply);
+    };
+    window.addEventListener("pointermove", onMove, { passive: true });
+    return () => {
+      window.removeEventListener("pointermove", onMove);
+      cancelAnimationFrame(frame);
+    };
+  }, [motion, suspended]);
 
   useLayoutEffect(() => {
     if (!portalRoot) return;
@@ -663,7 +696,7 @@ export function SuiteFloatingAssistant({
                 : "hidden",
           }}
         >
-          <style>{`.suite-companion-stage [data-assistant-avatar][data-hover=true]{animation:suite-friend-hover .42s cubic-bezier(.22,1,.36,1)}.suite-companion-stage [data-assistant-avatar][data-invite=true]{animation:suite-friend-invite 2.4s ease-in-out infinite}.suite-companion-stage [data-assistant-avatar][data-poked=true]{animation:suite-friend-poke .62s cubic-bezier(.22,1,.36,1)}.suite-companion-invite{position:absolute;z-index:3;display:inline-flex;width:76px;align-items:center;justify-content:center;padding:6px 0;border-radius:14px;border:1px solid var(--ph-border);background:var(--ph-surface);color:var(--ph-ink);font-size:11px;font-weight:650;line-height:1.2;box-shadow:0 8px 20px -12px color-mix(in srgb,var(--ph-ink) 45%,transparent);white-space:nowrap;pointer-events:none}.suite-companion-invite::after{content:"";position:absolute;left:50%;bottom:-4px;width:7px;height:7px;transform:translateX(-50%) rotate(45deg);border-right:1px solid var(--ph-border);border-bottom:1px solid var(--ph-border);background:var(--ph-surface)}.suite-companion-invite{pointer-events:none;cursor:default}@keyframes suite-friend-hover{0%,100%{transform:translateY(0) rotate(0)}28%{transform:translateY(-4px) rotate(-4deg)}62%{transform:translateY(-1px) rotate(4deg)}}@keyframes suite-friend-invite{0%,100%{transform:translateY(0) rotate(0)}45%{transform:translateY(-3px) rotate(-2deg)}75%{transform:translateY(-1px) rotate(2deg)}}@keyframes suite-friend-poke{0%{transform:scale(1) rotate(0)}35%{transform:scale(.88) rotate(-6deg)}70%{transform:scale(1.1) rotate(4deg)}100%{transform:scale(1) rotate(0)}}.suite-companion-stage[data-motion=on] [data-cue-motion=push]{animation:suite-push .8s ease-in-out infinite}.suite-companion-stage[data-motion=on] [data-cue-motion=pull]{animation:suite-pull .8s ease-in-out infinite}.suite-companion-particle{position:absolute;left:50%;top:50%;width:5px;height:5px;border-radius:50%;background:var(--ph-accent,var(--ph-brand));animation:suite-particle .8s ease-out both;pointer-events:none}@keyframes suite-push{0%,100%{transform:rotate(-5deg) translateX(-3px)}50%{transform:rotate(6deg) translateX(3px)}}@keyframes suite-pull{0%,100%{transform:rotate(5deg) translateX(3px)}50%{transform:rotate(-6deg) translateX(-3px)}}@keyframes suite-particle{0%{opacity:0;transform:scale(0)}20%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.2)}}.suite-companion-stage[data-motion=on] .suite-companion-menu{animation:suite-menu-in .22s cubic-bezier(.22,1,.36,1) both}.suite-companion-stage[data-motion=on] [data-menu-tool]{animation:suite-tool-in .24s cubic-bezier(.22,1,.36,1) both}.suite-companion-stage[data-motion=off] .suite-companion-menu,.suite-companion-stage[data-motion=off] [data-menu-tool]{animation:none!important}@keyframes suite-menu-in{0%{opacity:0;transform:scale(.9)}100%{opacity:1;transform:scale(1)}}@keyframes suite-tool-in{0%{opacity:0;transform:scale(.62)}100%{opacity:1;transform:scale(1)}}@media(prefers-reduced-motion:reduce){.suite-companion-stage *{animation:none!important}.suite-companion-particle{display:none}}html[data-reduce-motion=true] .suite-companion-stage *{animation:none!important}html[data-reduce-motion=true] .suite-companion-particle{display:none}`}</style>
+          <style>{`.suite-companion-stage [data-assistant-avatar]{transform-origin:50% 92%}.suite-companion-stage [data-assistant-avatar][data-invite=true]{animation:suite-friend-invite 2.6s ease-in-out infinite}.suite-companion-stage [data-assistant-avatar][data-hover=true]{animation:suite-friend-hover .62s ease-out}.suite-companion-stage [data-assistant-avatar][data-held=true]{animation:suite-friend-held .5s ease-in-out infinite alternate}.suite-companion-stage [data-assistant-avatar][data-landed=true]{animation:suite-friend-land .62s ease-out}.suite-companion-stage [data-assistant-avatar][data-poked=true]{animation:suite-friend-poke .7s ease-out}.suite-companion-invite{position:absolute;z-index:3;display:inline-flex;width:76px;align-items:center;justify-content:center;padding:6px 0;border-radius:14px;border:1px solid var(--ph-border);background:var(--ph-surface);color:var(--ph-ink);font-size:11px;font-weight:650;line-height:1.2;box-shadow:0 8px 20px -12px color-mix(in srgb,var(--ph-ink) 45%,transparent);white-space:nowrap;pointer-events:none}.suite-companion-invite::after{content:"";position:absolute;left:50%;bottom:-4px;width:7px;height:7px;transform:translateX(-50%) rotate(45deg);border-right:1px solid var(--ph-border);border-bottom:1px solid var(--ph-border);background:var(--ph-surface)}.suite-companion-invite{pointer-events:none;cursor:default}@keyframes suite-friend-hover{0%,100%{transform:none}18%{transform:scale(1.12,.88)}36%{transform:translateY(-3px) scale(.92,1.1)}54%{transform:scale(1.05,.95)}72%{transform:scale(.98,1.02)}}@keyframes suite-friend-invite{0%,60%,100%{transform:none}8%{transform:scale(1.1,.9)}18%{transform:translateY(-7px) scale(.92,1.08)}30%{transform:scale(1.12,.88)}38%{transform:scale(.96,1.04)}46%{transform:scale(1.02,.98)}}@keyframes suite-friend-held{0%{transform:scale(.93,1.09) rotate(-2deg)}100%{transform:scale(.96,1.05) rotate(2deg)}}@keyframes suite-friend-land{0%{transform:scale(1.22,.8)}30%{transform:scale(.9,1.1)}55%{transform:scale(1.06,.94)}78%{transform:scale(.98,1.02)}100%{transform:none}}@keyframes suite-friend-poke{0%,100%{transform:none}15%{transform:scale(1.25,.75)}35%{transform:translateY(-4px) scale(.85,1.18)}55%{transform:scale(1.08,.92)}72%{transform:scale(.97,1.03)}86%{transform:scale(1.01,.99)}}.suite-companion-stage[data-motion=on] [data-cue-motion=push]{animation:suite-push .8s ease-in-out infinite}.suite-companion-stage[data-motion=on] [data-cue-motion=pull]{animation:suite-pull .8s ease-in-out infinite}.suite-companion-particle{position:absolute;left:50%;top:50%;width:5px;height:5px;border-radius:50%;background:var(--ph-accent,var(--ph-brand));animation:suite-particle .8s ease-out both;pointer-events:none}@keyframes suite-push{0%,100%{transform:rotate(-5deg) translateX(-3px)}50%{transform:rotate(6deg) translateX(3px)}}@keyframes suite-pull{0%,100%{transform:rotate(5deg) translateX(3px)}50%{transform:rotate(-6deg) translateX(-3px)}}@keyframes suite-particle{0%{opacity:0;transform:scale(0)}20%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.2)}}.suite-companion-stage[data-motion=on] .suite-companion-menu{animation:suite-menu-in .22s cubic-bezier(.22,1,.36,1) both}.suite-companion-stage[data-motion=on] [data-menu-tool]{animation:suite-tool-in .24s cubic-bezier(.22,1,.36,1) both}.suite-companion-stage[data-motion=off] .suite-companion-menu,.suite-companion-stage[data-motion=off] [data-menu-tool]{animation:none!important}@keyframes suite-menu-in{0%{opacity:0;transform:scale(.9)}100%{opacity:1;transform:scale(1)}}@keyframes suite-tool-in{0%{opacity:0;transform:scale(.62)}100%{opacity:1;transform:scale(1)}}@media(prefers-reduced-motion:reduce){.suite-companion-stage *{animation:none!important}.suite-companion-particle{display:none}}html[data-reduce-motion=true] .suite-companion-stage *{animation:none!important}html[data-reduce-motion=true] .suite-companion-particle{display:none}`}</style>
           <style>{`.suite-companion-stage::backdrop{background:transparent;pointer-events:none}.suite-companion-stage[data-dialog="true"]>[data-test="assistant-friend"],.suite-companion-stage[data-dialog="true"]>.suite-companion-invite{display:none!important}`}</style>
           <button
             ref={button}
@@ -805,6 +838,7 @@ export function SuiteFloatingAssistant({
                   : dock(projected.ox, projected.oy, area, size);
                 show(settled);
                 writeHome(settled);
+                setLanded(true);
               };
               window.addEventListener("pointermove", onMove);
               window.addEventListener("pointerup", onUp);
@@ -833,17 +867,18 @@ export function SuiteFloatingAssistant({
               data-hover={hovered ? "true" : undefined}
               data-invite={invite ? "true" : undefined}
               data-poked={poked ? "true" : undefined}
+              data-held={dragging ? "true" : undefined}
+              data-landed={landed ? "true" : undefined}
               data-cue-motion={cue?.mode === "work" ? cue.motion : undefined}
               style={{
                 display: "grid",
                 placeItems: "center",
-                filter: menuOpen
-                  ? `drop-shadow(0 0 14px ${mix(
-                      palette.accents[0] ?? palette.fg,
-                      55,
-                      "transparent",
-                    )})`
-                  : undefined,
+                // Light passing through the jelly tints the surface below it.
+                filter: `drop-shadow(0 ${menuOpen ? 0 : 5}px ${menuOpen ? 14 : 6}px ${mix(
+                  palette.bg,
+                  menuOpen ? 70 : 55,
+                  "transparent",
+                )})`,
               }}
             >
               {avatar}

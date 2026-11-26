@@ -1342,9 +1342,9 @@ body {
   .ph-calendar {
     border: 1px solid var(--ph-border-control);
     border-radius: var(--ph-radius-overlay);
-    background: color-mix(in oklab, var(--ph-surface-overlay) 94%, transparent);
-    -webkit-backdrop-filter: blur(1.5rem) saturate(1.2);
-    backdrop-filter: blur(1.5rem) saturate(1.2);
+    background: color-mix(in oklab, var(--ph-surface-overlay) 80%, transparent);
+    -webkit-backdrop-filter: blur(1.5rem) saturate(1.8);
+    backdrop-filter: blur(1.5rem) saturate(1.8);
     box-shadow:
       var(--ph-chrome-inset-face-top),
       var(--ph-shadow-floating);
@@ -1406,9 +1406,9 @@ body {
     max-width: calc(100vw - 1rem);
     border-radius: var(--ph-radius-overlay);
     border: 1px solid var(--ph-border-control);
-    background: color-mix(in oklab, var(--ph-surface-overlay) 94%, transparent);
-    -webkit-backdrop-filter: blur(1.5rem) saturate(1.2);
-    backdrop-filter: blur(1.5rem) saturate(1.2);
+    background: color-mix(in oklab, var(--ph-surface-overlay) 80%, transparent);
+    -webkit-backdrop-filter: blur(1.5rem) saturate(1.8);
+    backdrop-filter: blur(1.5rem) saturate(1.8);
     box-shadow:
       var(--ph-chrome-inset-face-top),
       var(--ph-shadow-floating);
@@ -2155,9 +2155,17 @@ body {
 
   .ph-alert-dismiss,
   .ph-modal-close {
-    @apply shrink-0 p-1 text-ph-subtle hover:text-ph-ink;
+    @apply inline-flex min-h-8 min-w-8 shrink-0 items-center justify-center p-1 text-ph-subtle hover:text-ph-ink;
     border-radius: var(--ph-radius-control);
     touch-action: manipulation;
+  }
+
+  @media (pointer: coarse) {
+    .ph-alert-dismiss,
+    .ph-modal-close {
+      min-height: 2.75rem;
+      min-width: 2.75rem;
+    }
   }
 
   .ph-alert-dismiss:hover,
@@ -2210,9 +2218,9 @@ body {
        overflow:hidden + border-radius, especially at the bottom-right action. */
     overflow: visible;
     overscroll-behavior: contain;
-    background: color-mix(in oklab, var(--ph-surface-overlay) 94%, transparent);
-    -webkit-backdrop-filter: blur(1.5rem) saturate(1.2);
-    backdrop-filter: blur(1.5rem) saturate(1.2);
+    background: color-mix(in oklab, var(--ph-surface-overlay) 80%, transparent);
+    -webkit-backdrop-filter: blur(1.5rem) saturate(1.8);
+    backdrop-filter: blur(1.5rem) saturate(1.8);
     border-radius: var(--ph-radius-overlay);
     border: 1px solid var(--ph-border-control);
     box-shadow: var(--ph-shadow-floating);
@@ -2272,9 +2280,9 @@ body {
     max-height: min(32rem, calc(100dvh - 2rem));
     border: 1px solid var(--ph-border-control);
     border-radius: var(--ph-radius-overlay);
-    background: color-mix(in oklab, var(--ph-surface-overlay) 94%, transparent);
-    -webkit-backdrop-filter: blur(1.5rem) saturate(1.2);
-    backdrop-filter: blur(1.5rem) saturate(1.2);
+    background: color-mix(in oklab, var(--ph-surface-overlay) 80%, transparent);
+    -webkit-backdrop-filter: blur(1.5rem) saturate(1.8);
+    backdrop-filter: blur(1.5rem) saturate(1.8);
     box-shadow:
       var(--ph-chrome-inset-face-top),
       var(--ph-shadow-floating);
@@ -2348,9 +2356,9 @@ body {
     max-height: var(--radix-dropdown-menu-content-available-height);
     border-radius: var(--ph-radius-overlay);
     border: 1px solid var(--ph-border-control);
-    background: color-mix(in oklab, var(--ph-surface-overlay) 94%, transparent);
-    -webkit-backdrop-filter: blur(1.5rem) saturate(1.2);
-    backdrop-filter: blur(1.5rem) saturate(1.2);
+    background: color-mix(in oklab, var(--ph-surface-overlay) 80%, transparent);
+    -webkit-backdrop-filter: blur(1.5rem) saturate(1.8);
+    backdrop-filter: blur(1.5rem) saturate(1.8);
     box-shadow:
       var(--ph-chrome-inset-face-top),
       var(--ph-shadow-floating);

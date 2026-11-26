@@ -26,15 +26,15 @@ export interface SuiteAppAccent {
 export const APP_ACCENTS: Record<SuiteAccentSlug, SuiteAppAccent> = {
   turtletime: {
     label: "TurtleTime",
-    accent: "#3f8f57",
-    tile: "#173521",
+    accent: "#207346",
+    tile: "#164e2f",
     onTile: "#f7ead0",
-    onTileAccent: "#f3c24e",
+    onTileAccent: "#e58a12",
   },
   tides: {
     label: "Tides",
-    accent: "#a63bb5",
-    tile: "#8f2d96",
+    accent: "#9b4795",
+    tile: "#80397b",
     onTile: "#ffffff",
     onTileAccent: "#bfe3ff",
   },

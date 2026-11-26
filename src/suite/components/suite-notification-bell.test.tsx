@@ -1,4 +1,5 @@
-import { cleanup, fireEvent, render, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("next/navigation", () => ({
@@ -13,6 +14,39 @@ afterEach(() => {
 });
 
 describe("SuiteNotificationBell", () => {
+  it("does not report an empty inbox until a request succeeds and allows keyboard retry", async () => {
+    const user = userEvent.setup();
+    let rejectRequest!: (error: Error) => void;
+    const firstRequest = new Promise<never>((_, reject) => { rejectRequest = reject; });
+    const fetchNotifications = vi.fn()
+      .mockReturnValue(firstRequest);
+    render(
+      <SuiteNotificationsProvider
+        fetchNotifications={fetchNotifications}
+        markRead={vi.fn()}
+        markAllRead={vi.fn()}
+        cacheKey={null}
+      >
+        <SuiteNotificationBell />
+      </SuiteNotificationsProvider>,
+    );
+    const bell = screen.getByRole("button", { name: "Notifications" });
+    bell.focus();
+    await user.keyboard("{Enter}");
+    expect(screen.getByText("Loading notifications…")).toBeInTheDocument();
+    expect(screen.queryByText("You’re all caught up.")).not.toBeInTheDocument();
+
+    rejectRequest(new Error("offline"));
+    const retry = await screen.findByRole("button", { name: "Try again" });
+    await user.tab();
+    expect(retry).toHaveFocus();
+    fetchNotifications.mockResolvedValue({ notifications: [], unread_count: 0 });
+    await user.keyboard("{Enter}");
+    expect(await screen.findByText("You’re all caught up.")).toBeInTheDocument();
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(bell).toHaveFocus());
+  });
+
   it("anchors the unread badge close to the bell glyph", async () => {
     render(
       <SuiteNotificationsProvider

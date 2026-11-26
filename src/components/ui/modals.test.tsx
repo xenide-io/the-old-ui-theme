@@ -1,5 +1,6 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ConfirmDialog } from "./ConfirmDialog";
@@ -133,5 +134,28 @@ describe("Modal initial focus", () => {
     );
 
     expect(document.activeElement).toBe(screen.getByLabelText("Title"));
+  });
+
+  it("respects explicit focus and returns focus to the trigger on Escape", async () => {
+    function Example() {
+      const [open, setOpen] = useState(false);
+      return (
+        <>
+          <button onClick={() => setOpen(true)}>Edit note</button>
+          <Modal open={open} customLayout title="Edit note" description="Change the heading." onClose={() => setOpen(false)}>
+            <input aria-label="Title" />
+            <button data-autofocus>Cancel</button>
+          </Modal>
+        </>
+      );
+    }
+    const user = userEvent.setup();
+    render(<Example />);
+    const trigger = screen.getByRole("button", { name: "Edit note" });
+    await user.click(trigger);
+    expect(screen.getByRole("dialog", { name: "Edit note" })).toHaveAccessibleDescription("Change the heading.");
+    expect(screen.getByRole("button", { name: "Cancel" })).toHaveFocus();
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(trigger).toHaveFocus());
   });
 });

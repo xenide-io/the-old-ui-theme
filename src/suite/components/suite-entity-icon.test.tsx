@@ -8,14 +8,16 @@ describe("SuiteEntityIcon fallback", () => {
   it("uses a coloured folder only when no image was specified", () => {
     const { container, rerender } = render(<SuiteEntityIcon label="Acme" />);
     expect(container.querySelector("svg")).not.toBeNull();
-    expect(container.firstChild).toHaveStyle({
-      color: automaticEntityColour("Acme"),
-    });
+    expect((container.firstChild as HTMLElement).style.color).toContain(
+      automaticEntityColour("Acme"),
+    );
     expect(automaticEntityColour("Acme")).not.toBe(
       automaticEntityColour("Beta"),
     );
     rerender(<SuiteEntityIcon label="Project" color="#123456" />);
-    expect(container.firstChild).toHaveStyle({ color: "#123456" });
+    expect((container.firstChild as HTMLElement).style.color).toBe(
+      "color-mix(in oklab, #123456, #fff var(--suite-entity-lift, 0%))",
+    );
     rerender(
       <SuiteEntityIcon
         label="Acme"
@@ -84,6 +86,24 @@ describe("SuiteEntityIcon fallback", () => {
     );
     expect(container.querySelector("img")).toBeNull();
     const mask = container.querySelector<HTMLElement>("[aria-hidden='true'].bg-current");
-    expect(mask!.style.backgroundColor).toBe("rgb(18, 52, 86)");
+    // Pages use the colour as-is (lift 0%); sidebars lift it to a pastel.
+    expect(mask!.style.backgroundColor).toBe(
+      "color-mix(in oklab, #123456, #fff var(--suite-entity-lift, 0%))",
+    );
+  });
+
+  it("masks a tinted Palette icon instead of a server-baked colour so sidebars can lift it", () => {
+    const { container } = render(
+      <SuiteEntityIcon
+        label="Atlas"
+        color="#6366f1"
+        tinted
+        imageUrl="https://media.xenide.io/svgrepo/akar-interface-icons/378698-shield.svg"
+      />,
+    );
+    expect(container.querySelector("img")).toBeNull();
+    const mask = container.querySelector<HTMLElement>("[aria-hidden='true'].bg-current");
+    expect(mask!.style.backgroundColor).toContain("#6366f1");
+    expect(mask!.style.backgroundColor).toContain("--suite-entity-lift");
   });
 });

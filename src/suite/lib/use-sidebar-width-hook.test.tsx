@@ -59,17 +59,17 @@ afterEach(() => {
 });
 
 describe("useSidebarWidth app-switch sync", () => {
-  it("defaults to 280px and preserves saved widths until reset", () => {
+  it("defaults to 256px and preserves saved widths until reset", () => {
     const { unmount } = render(<WidthProbe />);
-    expect(screen.getByTestId("width")).toHaveTextContent("280");
+    expect(screen.getByTestId("width")).toHaveTextContent("256");
     unmount();
 
     persistSidebarWidth(SUITE_SIDEBAR_WIDTH_KEY, 360);
     render(<WidthProbe />);
     expect(screen.getByTestId("width")).toHaveTextContent("360");
     fireEvent.click(screen.getByRole("button", { name: "Reset width" }));
-    expect(screen.getByTestId("width")).toHaveTextContent("280");
-    expect(localStorage.getItem(SUITE_SIDEBAR_WIDTH_KEY)).toBe("280");
+    expect(screen.getByTestId("width")).toHaveTextContent("256");
+    expect(localStorage.getItem(SUITE_SIDEBAR_WIDTH_KEY)).toBe("256");
   });
 
   it("picks up a cookie written by another app after pageshow", async () => {

@@ -61,7 +61,13 @@ export function SuiteEntityIcon({
     : !imageUrl
       ? automaticEntityColour(label ?? "")
       : null;
-  const neutralBackground = "var(--ph-muted, rgba(127,127,127,0.08))";
+  // Sidebars set --suite-entity-plate (no tile) and --suite-entity-lift (pastel
+  // towards white) so tinted line icons stay legible on solid chrome.
+  const plate = (fill: string) => `var(--suite-entity-plate, ${fill})`;
+  const ink = tint
+    ? `color-mix(in oklab, ${tint}, #fff var(--suite-entity-lift, 0%))`
+    : null;
+  const neutralBackground = plate("var(--ph-muted, rgba(127,127,127,0.08))");
   // Fluent emoji are full-colour artwork; a tint plate would change them.
   const isEmoji = Boolean(imageUrl?.includes("/svgrepo/fluent-emoji/"));
   // Monochrome icons inherit the theme text colour (white in dark mode); a tint
@@ -69,8 +75,12 @@ export function SuiteEntityIcon({
   const isMono = !isEmoji && (mono ?? hasMonoIcon(imageUrl));
 
   if (imageUrl) {
-    const src =
-      isMono || !tinted || !tint ? imageUrl : paletteIconSrc(imageUrl, tint);
+    // A tinted Palette icon is one colour either way; masking it (rather than a
+    // server-rendered hex) lets the colour follow CSS, e.g. the sidebar pastel.
+    const recolour = Boolean(
+      tinted && tint && paletteIconSrc(imageUrl, tint) !== imageUrl,
+    );
+    const masked = isMono || recolour;
     return (
       <span
         className={cn(
@@ -82,7 +92,7 @@ export function SuiteEntityIcon({
           backgroundColor: isEmoji
             ? "transparent"
             : tint
-              ? `${tint}18`
+              ? plate(`${tint}18`)
               : neutralBackground,
           // Monochrome artwork is a mask; ink follows the theme (white in
           // dark mode). Intrinsic colour artwork stays an <img> untouched.
@@ -91,9 +101,9 @@ export function SuiteEntityIcon({
         }}
       >
         <SuiteIconImage
-          url={src ?? imageUrl}
-          mono={isMono}
-          tint={isMono && tinted ? tint : null}
+          url={imageUrl}
+          mono={masked}
+          tint={masked && tinted ? ink : null}
           className="h-full w-full object-contain"
         />
       </span>
@@ -108,8 +118,8 @@ export function SuiteEntityIcon({
         className,
       )}
       style={{
-        color: tint ?? "var(--ph-mutedtext)",
-        backgroundColor: tint ? `${tint}18` : neutralBackground,
+        color: ink ?? "var(--ph-mutedtext)",
+        backgroundColor: tint ? plate(`${tint}18`) : neutralBackground,
         ...style,
       }}
       aria-hidden="true"

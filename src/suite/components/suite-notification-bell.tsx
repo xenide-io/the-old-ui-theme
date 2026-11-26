@@ -4,14 +4,86 @@ import { useState } from "react";
 import { Bell } from "lucide-react";
 
 import { Tooltip } from "../../components/ui/Tooltip";
+import { Popover, PopoverContent, PopoverTrigger } from "../../components/ui/Popover";
 import { trackSuiteEvent } from "../../lib/suite-analytics";
 import type { SuiteDropdownMenuComponent } from "../lib/injected";
 import { useSuiteNotifications } from "../lib/suite-notifications";
+import { cn } from "../lib/cn";
+import { SuiteEmptyArt } from "./suite-empty-art";
 
 export type {
   SuiteNotification,
   SuiteNotificationsResponse,
 } from "../lib/suite-notifications";
+
+/** Notifications are a list of actions with normal Tab order, not an ARIA menu. */
+export const SuiteNotificationPopover: SuiteDropdownMenuComponent = ({
+  trigger,
+  triggerId,
+  triggerDataTest,
+  "aria-label": label,
+  children,
+  open,
+  onOpenChange,
+  align = "end",
+  side,
+  sideOffset,
+  panelClassName,
+}) => (
+  <Popover open={open} onOpenChange={onOpenChange}>
+    <PopoverTrigger
+      type="button"
+      className="ph-dropdown-trigger"
+      id={triggerId}
+      data-test={triggerDataTest}
+      aria-label={label}
+    >
+      {trigger}
+    </PopoverTrigger>
+    <PopoverContent
+      align={align}
+      side={side}
+      sideOffset={sideOffset}
+      aria-label="Notifications"
+      className={cn("suite-notification-popover ph-popover-panel--flush", panelClassName)}
+      onOpenAutoFocus={(event) => {
+        // Focus the panel, not "Mark all read", so the first Tab is predictable.
+        event.preventDefault();
+        (event.currentTarget as HTMLElement).focus();
+      }}
+    >
+      {children}
+    </PopoverContent>
+  </Popover>
+);
+
+/** Shared empty, loading and recovery content for both bell designs. */
+export function SuiteNotificationBellStatus() {
+  const { status, refresh } = useSuiteNotifications();
+  if (status === "error") {
+    return (
+      <div className="px-4 py-4 text-center text-sm">
+        <p role="status" className="font-medium text-ph-ink">Couldn’t load notifications.</p>
+        <button type="button" className="ph-btn ph-btn-secondary ph-btn-sm mt-2" onClick={refresh}>
+          Try again
+        </button>
+      </div>
+    );
+  }
+  return (
+    <div role="status" className="px-4 py-4 text-center text-sm">
+      {status === "loading" ? "Loading notifications…" : status === "unavailable" ? (
+        "Choose a workspace to see your notifications."
+      ) : (
+        <>
+          <SuiteEmptyArt scene="inbox" className="mb-1 h-14 w-24" />
+          <p className="font-medium text-ph-ink">You’re all caught up.</p>
+          <p className="mt-1 text-ph-subtle">New workspace updates will appear here.</p>
+        </>
+      )}
+    </div>
+  );
+}
 
 function timeAgo(iso: string): string {
   const then = new Date(iso).getTime();
@@ -31,12 +103,12 @@ function timeAgo(iso: string): string {
  * and forwards user intent back to it.
  */
 export function SuiteNotificationBell({
-  dropdownMenu: DropdownMenu,
+  dropdownMenu: DropdownMenu = SuiteNotificationPopover,
   dataTest = "suite-notifications",
   triggerId,
   triggerDataTest,
 }: {
-  dropdownMenu: SuiteDropdownMenuComponent;
+  dropdownMenu?: SuiteDropdownMenuComponent;
   dataTest?: string;
   triggerId?: string;
   triggerDataTest?: string;
@@ -65,7 +137,7 @@ export function SuiteNotificationBell({
       triggerId={triggerId ?? `${dataTest}-trigger`}
       triggerDataTest={triggerDataTest ?? `${dataTest}-trigger`}
       align="end"
-      panelClassName="w-80 overflow-hidden p-0"
+      panelClassName="w-80 overflow-hidden"
       open={open}
       onOpenChange={onOpenChange}
       trigger={
@@ -79,7 +151,7 @@ export function SuiteNotificationBell({
                 : `${unread} unread notifications`
           }
         >
-        <span className="relative inline-flex h-11 w-11 items-center justify-center overflow-visible rounded-full text-ph-mutedtext transition-colors hover:bg-ph-muted hover:text-ph-ink">
+        <span className="suite-sidebar-tree-control relative inline-flex h-11 w-11 items-center justify-center overflow-visible rounded-full text-ph-mutedtext">
           <span className="relative inline-flex h-5 w-5">
             <Bell className="suite-icon-motion suite-icon-ring h-5 w-5" strokeWidth={1.75} aria-hidden />
             {unread > 0 ? (
@@ -114,9 +186,7 @@ export function SuiteNotificationBell({
       </div>
       <div className="max-h-80 overflow-y-auto py-1">
         {notifications.length === 0 ? (
-          <p className="px-3 py-6 text-center text-sm text-ph-mutedtext">
-            You&apos;re all caught up.
-          </p>
+          <SuiteNotificationBellStatus />
         ) : (
           notifications.map((n) => (
             <button

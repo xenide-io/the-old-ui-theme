@@ -178,9 +178,9 @@ describe("SuiteClientsProjectsDirectory", () => {
       within(dialog).getByRole("textbox", { name: "Name" }),
       "New folder",
     );
-    expect(dialog.querySelector('[data-icon-label="New folder"]')).toHaveStyle({
-      color: "#10b981",
-    });
+    expect(
+      dialog.querySelector<HTMLElement>('[data-icon-label="New folder"]')!.style.color,
+    ).toContain("#10b981");
     expect(dialog.querySelector("img")).toBeNull();
     await user.click(within(dialog).getByRole("button", { name: "Save" }));
     expect(create).toHaveBeenCalledWith(

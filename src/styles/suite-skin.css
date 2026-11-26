@@ -10,10 +10,16 @@
    (No @layer blocks here — Tailwind rejects them in imported files.)
    ───────────────────────────────────────────────────────────────────────── */
 
-/* Opt-in tree navigation: Kraken keeps its existing, product-specific tree. */
+/* Shared sidebar row & control feel across every app (pages, trees, sections). */
+.suite-sidebar-tree-row,
+.suite-sidebar-link,
+.suite-sidebar-section__toggle {
+  border-radius: var(--ph-radius-control);
+}
+
 .suite-sidebar-tree-row,
 .suite-sidebar-tree-control,
-.suite-tree-navigation .suite-sidebar-link {
+.suite-sidebar-link {
   transition:
     background-color 150ms ease-out,
     color 150ms ease-out,
@@ -21,13 +27,20 @@
 }
 
 .suite-sidebar-tree-row:active {
-  transform: scale(0.985);
+  transform: scale(0.98);
 }
 
-.suite-sidebar-tree-row:not([data-suite-tree-current="true"]):not(.ph-nav-highlight):hover,
+.suite-sidebar-tree-row:not([data-suite-tree-current="true"]):not(.ph-nav-highlight):not(.ph-nav-current):hover,
 .suite-sidebar-tree-control:hover,
-.suite-tree-navigation .suite-sidebar-link:not([aria-current="page"]):hover {
-  background: color-mix(in oklab, var(--ph-text-primary) 10%, var(--ph-surface));
+.suite-tree-navigation .suite-sidebar-link:not([aria-current="page"]):hover,
+:is(.suite-sidebar, .suite-mobile-drawer)
+  .suite-sidebar-link:not([aria-current="page"]):not(.ph-nav-highlight):not(.ph-nav-current):hover {
+  /* Translucent so it reads the same on any chrome tint (Fluent/macOS wash). */
+  background: var(
+    --suite-chrome-hover,
+    color-mix(in oklab, var(--ph-text-primary) 8%, transparent)
+  );
+  color: var(--ph-text-primary);
 }
 
 /* Shared active-row pill. It snaps to the selected row: sliding between rows
@@ -37,7 +50,7 @@
   top: 0;
   left: 0;
   z-index: 0;
-  border-radius: 0.375rem;
+  border-radius: var(--ph-radius-control);
   pointer-events: none;
 }
 
@@ -68,7 +81,7 @@
 @media (prefers-reduced-motion: reduce) {
   .suite-sidebar-tree-row,
   .suite-sidebar-tree-control,
-  .suite-tree-navigation .suite-sidebar-link {
+  .suite-sidebar-link {
     transition: none;
   }
 
@@ -137,6 +150,23 @@ html {
   --suite-header-gap: var(--suite-space-6);
   --suite-card-gap: var(--suite-space-5);
   --suite-card-pad: var(--suite-space-6);
+}
+
+/* Desktop density. The product is drawn at touch size (16px root), which
+   reads ~15% oversized next to native apps on a laptop — most visibly on a
+   MacBook Air. With a mouse or trackpad, app-shell pages drop to a 14px root
+   (13px controls, the macOS standard) and big monitors get a small step back
+   up. Touch screens keep full size for 44px targets and iOS's 16px no-zoom
+   rule; public pages without the shell (marketing, guide, auth) are untouched. */
+@media (pointer: fine) {
+  html:has(.suite-app-layout) {
+    --ph-ui-scale: 0.875;
+  }
+}
+@media (pointer: fine) and (min-width: 1920px) {
+  html:has(.suite-app-layout) {
+    --ph-ui-scale: 0.9375;
+  }
 }
 
 /* Phones/tablets retain native pan and pinch zoom. */
@@ -985,12 +1015,201 @@ html[data-marketing-paused] .marketing-landing :is([data-hero], [data-reveal], .
   }
 }
 
+/* ── Window chrome ──────────────────────────────────────────────────────
+   macOS-style window: the sidebar sits on a tinted chrome material and the
+   page lives in an inset, rounded content card (lg+). Below lg the card
+   dissolves and content runs edge to edge — phones need every pixel. The
+   tint is mixed from each app's own accent, so every product keeps its
+   identity without per-app CSS. Declared on the consuming elements (not
+   :root) so themes scoped to a wrapper or the drawer resolve correctly. */
+.suite-app-layout,
+.suite-mobile-drawer,
+.suite-app-bar {
+  /* Themes may set --suite-chrome-tone (the sidebar material) and
+     --suite-chrome-art (static gradient layers) to carry their identity. */
+  --suite-chrome: var(
+    --suite-chrome-tone,
+    color-mix(
+      in oklab,
+      var(--suite-tint, var(--ph-accent)) 6%,
+      color-mix(in oklab, var(--ph-text-primary) 2%, var(--ph-surface-inset))
+    )
+  );
+  --suite-chrome-line: color-mix(
+    in oklab,
+    var(--suite-chrome-ink, var(--ph-text-primary)) 9%,
+    transparent
+  );
+  --suite-chrome-pill: var(--suite-pill-tone, var(--ph-surface-raised));
+  /* Microsoft Fluent 2 Mica (fluent2.microsoft.design/material & WinUI BackdropMaterial):
+     persistent navigation panes are smooth, opaque, grain-free surfaces with a broad
+     diffused ambient luminosity bloom — never a coarse paper/sandpaper noise filter.
+     Transient Acrylic surfaces (.suite-mobile-drawer, .suite-app-bar) add WinUI's
+     256×256 2% micro-dither solely to prevent 8-bit blur banding. */
+  --suite-mica-wash:
+    radial-gradient(130% 95% at 0% 0%, rgb(255 255 255 / 0.11), transparent 64%),
+    linear-gradient(180deg, rgb(255 255 255 / 0.05) 0%, transparent 42%, rgb(0 0 0 / 0.08) 100%);
+  --suite-acrylic-dither: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.85' numOctaves='1' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='table' tableValues='0 .02'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --suite-chrome-material: var(--suite-mica-wash), var(--suite-chrome-art, linear-gradient(transparent, transparent));
+  --suite-window-gap: 0.5rem;
+  --suite-window-radius: 0.75rem;
+  /* Captured here so the sidebar can re-derive its text tokens below. A solid
+     (Slack-style) chrome sets --suite-chrome-ink/-ink-2/-ink-3 for its light text. */
+  --suite-ink-1: var(--suite-chrome-ink, var(--ph-text-primary));
+  --suite-ink-2: var(--suite-chrome-ink-2, var(--ph-text-secondary));
+  --suite-ink-3: var(--suite-chrome-ink-3, var(--ph-text-tertiary));
+}
+
+/* App themes tune their muted greys for white cards; on the tinted chrome
+   they fall to ~4:1 (ShellHub ~3:1). Inside the sidebar every tier moves one
+   step towards the primary ink, so labels read like macOS sidebar text (≥7:1)
+   and secondary rows stay ≥5.5:1 in every theme, while the hierarchy is kept. Text size is
+   unified too: Kraken's denser small type made its rows 12px. */
+.suite-app-layout__sidebar,
+.suite-mobile-drawer > * {
+  --ph-text-primary: var(--suite-ink-1);
+  --ph-text-secondary: color-mix(in oklab, var(--suite-ink-1) 40%, var(--suite-ink-2));
+  --ph-text-tertiary: color-mix(
+    in oklab,
+    var(--suite-ink-1) 22%,
+    color-mix(in oklab, var(--suite-ink-2) 70%, var(--suite-ink-3))
+  );
+  --ph-type-small: 0.9375rem;
+  --suite-chrome-hover: color-mix(in oklab, var(--suite-ink-1) 8%, transparent);
+  --suite-glyph: var(
+    --suite-chrome-glyph,
+    color-mix(in oklab, var(--suite-tint, var(--ph-accent)) 80%, var(--suite-ink-1))
+  );
+  /* Client/project icons are bare lines here, like the nav glyphs. */
+  --suite-entity-plate: transparent;
+}
+
+/* Pages, tree items, footer account menu, and switcher share one resting ink,
+   one hover wash, and one active pill across every app. */
+:is(.suite-sidebar, .suite-mobile-drawer) :is(.suite-sidebar-link, .suite-sidebar-tree-row) {
+  color: var(--ph-text-secondary);
+}
+:is(.suite-sidebar, .suite-mobile-drawer)
+  :is(
+    .suite-sidebar-link[aria-current="page"],
+    .suite-sidebar-link.ph-nav-highlight,
+    .suite-sidebar-link.ph-nav-current,
+    .suite-sidebar-tree-row[data-suite-tree-current="true"],
+    .suite-sidebar-tree-row.ph-nav-highlight,
+    .suite-sidebar-tree-row.ph-nav-current
+  ) {
+  color: var(--ph-text-primary);
+  font-weight: 500;
+}
+:is(.suite-app-layout__sidebar, .suite-mobile-drawer) [data-test="app-switcher-trigger"] {
+  --ph-selected-bg: var(--suite-chrome-pill);
+  --ph-selected-border: var(--suite-chrome-line);
+  --ph-surface-hover: var(--suite-chrome-hover);
+  --ph-border: transparent;
+}
+:is(.suite-sidebar, .suite-mobile-drawer)
+  :is([data-test="sidebar-user-menu"], [data-test="suite-user-menu"])
+  .ph-dropdown-trigger {
+  transition: background-color 150ms ease-out;
+}
+:is(.suite-sidebar, .suite-mobile-drawer)
+  :is([data-test="sidebar-user-menu"], [data-test="suite-user-menu"])
+  .ph-dropdown-trigger:hover {
+  background: var(--suite-chrome-hover);
+}
+:is(.suite-sidebar, .suite-mobile-drawer)
+  :is([data-test="sidebar-user-menu"], [data-test="suite-user-menu"])
+  .ph-dropdown-trigger[data-state="open"] {
+  background: var(--suite-chrome-pill);
+}
+
+/* Light sidebars are solid colour: keep each client's hue but as a pastel, so a
+   blue star still reads as "the blue client" on green or purple (≥3:1). */
+html:not(.dark) :is(.suite-app-layout__sidebar, .suite-mobile-drawer) {
+  --suite-entity-lift: 55%;
+}
+
+/* Sidebar glyphs, macOS-style: 18px symbols in one accent tint per app, so
+   icons read as symbols rather than 14px specks beside 13px labels. Top-level
+   rows lose any per-item colour or tile; client/project/workspace avatars
+   (anything carrying its own `bg-` tile) keep their identity colours. */
+:is(.suite-app-layout__sidebar, .suite-mobile-drawer) a > svg:first-child,
+:is(.suite-app-layout__sidebar, .suite-mobile-drawer) a > span[aria-hidden]:first-child,
+:is(.suite-app-layout__sidebar, .suite-mobile-drawer)
+  .suite-sidebar-tree-row > span > svg:not([class*="bg-"]) {
+  width: 1.125rem;
+  height: 1.125rem;
+  color: var(--suite-glyph);
+  background: none;
+  border-radius: 0;
+  stroke-width: 1.75;
+}
+
+html.dark .suite-app-layout,
+html.dark .suite-mobile-drawer {
+  --suite-chrome-line: color-mix(in oklab, var(--ph-text-primary) 11%, transparent);
+  --suite-chrome-pill: var(
+    --suite-pill-tone,
+    color-mix(in oklab, var(--ph-text-primary) 11%, var(--suite-chrome))
+  );
+}
 .suite-app-layout {
   background: var(--ph-canvas);
 }
 
 .suite-app-layout > aside {
   display: none;
+}
+
+@media (min-width: 64rem) {
+  .suite-app-layout {
+    background:
+      var(--suite-chrome-material),
+      var(--suite-chrome);
+  }
+  .suite-app-layout__column {
+    padding: var(--suite-window-gap) var(--suite-window-gap)
+      var(--suite-window-gap) 0;
+  }
+  .suite-app-layout__main {
+    border: 1px solid var(--suite-chrome-line);
+    border-radius: var(--suite-window-radius);
+    box-shadow:
+      0 1px 2px hsl(0deg 0% 0% / 0.05),
+      0 0.75rem 2rem -1rem hsl(0deg 0% 0% / 0.14);
+  }
+}
+
+/* Sidebar rows: hairline dividers instead of hard borders, and the selected
+   row as a raised pill of the content card's material — the selection reads
+   as "this is what's in the window". */
+.suite-sidebar__divider {
+  box-shadow: inset 0 -1px 0 var(--suite-chrome-line);
+}
+.suite-sidebar__footer {
+  position: relative;
+}
+.suite-sidebar__footer::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  inset-inline: 0.75rem;
+  height: 1px;
+  background: var(--suite-chrome-line);
+}
+.suite-sidebar-section__toggle {
+  color: var(--ph-text-tertiary);
+  letter-spacing: 0.01em;
+}
+@media (hover: hover) and (pointer: fine) {
+  .suite-sidebar-section__chevron {
+    opacity: 0;
+  }
+  .suite-sidebar-section__toggle:hover .suite-sidebar-section__chevron,
+  .suite-sidebar-section__toggle:focus-visible .suite-sidebar-section__chevron,
+  .suite-sidebar-section__toggle[aria-expanded="false"] .suite-sidebar-section__chevron {
+    opacity: 1;
+  }
 }
 
 @media (min-width: 64rem) {
@@ -1005,8 +1224,7 @@ html[data-marketing-paused] .marketing-landing :is([data-hero], [data-reveal], .
 }
 
 .suite-app-layout__sidebar {
-  border-color: var(--ph-border-subtle);
-  background: var(--ph-surface-inset);
+  background: transparent;
   /* Fast, click-only shell motion: 150ms in-out. */
   transition: width 150ms cubic-bezier(0.2, 0, 0, 1);
 }
@@ -1021,10 +1239,27 @@ html[data-marketing-paused] .marketing-landing :is([data-hero], [data-reveal], .
   }
 }
 
+/* The sidebar is see-through: the window chrome behind it is the material. */
 .suite-sidebar,
-.suite-sidebar[data-surface="true"],
+.suite-sidebar[data-surface="true"] {
+  background: transparent;
+}
+/* Fluent 2 In-App Acrylic: transient drawer floats over the page with 30px
+   blur, 125% saturation, and 2% anti-banding micro-dither; falls back solid. */
 .suite-mobile-drawer {
-  background: var(--ph-surface-inset);
+  background:
+    var(--suite-acrylic-dither),
+    var(--suite-chrome-material),
+    color-mix(in oklab, var(--suite-chrome) var(--suite-chrome-frost, 80%), transparent);
+  -webkit-backdrop-filter: blur(1.875rem) saturate(1.25);
+  backdrop-filter: blur(1.875rem) saturate(1.25);
+}
+@supports not (backdrop-filter: blur(1px)) {
+  .suite-mobile-drawer {
+    background:
+      var(--suite-chrome-material),
+      var(--suite-chrome);
+  }
 }
 
 .suite-app-layout > div {
@@ -1033,29 +1268,39 @@ html[data-marketing-paused] .marketing-landing :is([data-hero], [data-reveal], .
 }
 
 .suite-app-layout__main {
-  /* A subtle surface lift separates app content from the surrounding chrome. */
-  background: color-mix(in oklab, var(--ph-canvas) 94%, var(--ph-surface));
+  /* Matches the sticky page-title backdrop exactly, so titles never show a seam. */
+  background: var(--ph-canvas);
   scrollbar-gutter: stable;
 }
 
+/* Outline (not box-shadow) so the card's own shadow survives and the ring
+   follows its rounded corners. */
 .suite-app-layout__main:focus-visible {
-  box-shadow: inset 0 0 0 0.1875rem
+  outline: 0.1875rem solid
     color-mix(in oklab, var(--ph-focus-ring) 30%, transparent);
+  outline-offset: -0.1875rem;
 }
 
+/* A 2px rule at the card edge, like a macOS split-view divider. */
 .suite-sidebar-resize-handle {
   transition: background-color var(--ph-motion-fast) ease;
 }
 
 .suite-sidebar-resize-handle:hover,
-.suite-sidebar-resize-handle:focus-visible {
+.suite-sidebar-resize-handle:focus-visible,
+.suite-app-layout__sidebar[data-resizing="true"] .suite-sidebar-resize-handle {
   outline: none;
-  background: color-mix(in oklab, var(--ph-focus-ring) 30%, transparent);
+  background: linear-gradient(
+    to right,
+    transparent calc(100% - 2px),
+    color-mix(in oklab, var(--ph-focus-ring) 55%, transparent) 0
+  );
 }
 
 @supports not (background: color-mix(in oklab, white, transparent)) {
-  .suite-app-layout__main {
-    background: var(--ph-canvas);
+  .suite-app-layout,
+  .suite-mobile-drawer {
+    background: var(--ph-surface-inset);
   }
 }
 
@@ -1120,6 +1365,16 @@ html[data-marketing-paused] .marketing-landing :is([data-hero], [data-reveal], .
 .ph-settings-nav__item--active,
 .ph-settings-nav__item--active:hover {
   background: color-mix(in oklab, var(--ph-selected-text) 16%, var(--ph-surface));
+}
+
+/* In the shell sidebar and drawer, the selected row is a raised pill of the
+   content card's material (after the rules above so hover cannot undo it). */
+.suite-sidebar :is(.ph-nav-highlight, .ph-nav-current),
+.suite-mobile-drawer :is(.ph-nav-highlight, .ph-nav-current) {
+  background: var(--suite-chrome-pill);
+  box-shadow:
+    0 0 0 1px var(--suite-chrome-line),
+    0 1px 2px hsl(0deg 0% 0% / 0.06);
 }
 
 @supports not (backdrop-filter: blur(1px)) {
@@ -1549,15 +1804,29 @@ button:active > .ph-card {
    Translucent, blurred, content scrolls beneath — like every native
    shell. Colour-mix keeps it on-theme in both modes. */
 .suite-app-bar {
-  background: color-mix(in oklab, var(--ph-canvas) 82%, transparent);
-  -webkit-backdrop-filter: blur(0.75rem) saturate(1.4);
-  backdrop-filter: blur(0.75rem) saturate(1.4);
+  background:
+    var(--suite-acrylic-dither),
+    radial-gradient(26rem 8rem at 0% 0%, color-mix(in oklab, var(--ph-brand) 9%, transparent), transparent),
+    color-mix(in oklab, var(--ph-canvas) 88%, transparent);
+  -webkit-backdrop-filter: blur(1.875rem) saturate(1.25);
+  backdrop-filter: blur(1.875rem) saturate(1.25);
   padding-top: env(safe-area-inset-top);
+  box-shadow: 0 1px 0 var(--ph-border-subtle);
 }
 @supports not (backdrop-filter: blur(1px)) {
   .suite-app-bar {
     background: var(--ph-canvas);
   }
+}
+@media (forced-colors: active) {
+  :is(.suite-app-layout, .suite-mobile-drawer, .suite-app-bar) {
+    background: Canvas;
+    backdrop-filter: none;
+  }
+}
+
+.suite-notification-popover {
+  background: var(--ph-surface-overlay);
 }
 
 /* ── Bottom navigation ────────────────────────────────────────────────── */
@@ -1644,8 +1913,7 @@ button:active > .ph-card {
    Below lg, every ph-modal becomes a sheet pinned to the bottom edge —
    the native phone/tablet pattern (Apple HIG, Material 3). Desktop keeps
    the centred dialog. The overlay's p-4 is removed so the sheet truly
-   touches the screen edges; a grabber handle and safe-area padding come
-   free for every modal in every app. */
+   touches the screen edges, with safe-area padding for its actions. */
 @media (max-width: 1023.98px) {
   .ph-modal-overlay {
     align-items: flex-end !important;
@@ -1659,7 +1927,7 @@ button:active > .ph-card {
     width: 100% !important;
     max-width: 100% !important;
     margin: 0 !important;
-    max-height: calc(100svh - 3rem) !important;
+    max-height: calc(100dvh - 1rem) !important;
     border-radius: 1rem 1rem 0 0 !important;
     transform: none !important;
     /* Reset Tailwind's variables too: CSS lowering may turn `translate: none`
@@ -1669,21 +1937,14 @@ button:active > .ph-card {
     translate: none !important;
     padding-bottom: env(safe-area-inset-bottom);
   }
-  /* Grabber — first in-flow child, so it sits above flush header rows. */
-  .ph-modal-panel::before {
-    content: "";
-    display: block;
-    flex: none;
-    width: 2.25rem;
-    height: 0.25rem;
-    border-radius: 999px;
-    background: color-mix(in oklab, var(--ph-text-primary) 18%, transparent);
-    margin: 0.5rem auto 0;
+  .ph-modal-panel[data-layout="standard"] {
+    padding: 1rem 1rem max(1rem, env(safe-area-inset-bottom));
+  }
+  .ph-modal-panel[data-layout="standard"] .ph-modal-footer {
+    margin-top: 0.75rem;
+    padding-top: 0.75rem;
   }
 }
-
-/* Enter/exit motion is driven by the Modal component (inline transitions)
-   so close animations work too — no CSS keyframes here. */
 
 /* ── Bottom action dock ─────────────────────────────────────────────────
    The thumb-zone command bar that sits directly above the bottom nav
@@ -2321,6 +2582,48 @@ button:active > .ph-card {
 .ph-tab-control__item--selected { border-bottom-color: var(--ph-accent); color: var(--ph-text-primary); }
 .ph-tab-control__item:focus-visible { outline: 0.125rem solid var(--ph-focus-ring); outline-offset: -0.125rem; border-radius: 0.25rem; }
 .ph-tab-control__badge { font-size: 0.75rem; color: var(--ph-text-tertiary); font-variant-numeric: tabular-nums; }
+
+/* Compact toolbar chips (filter, sort, group, search) stay 28px to look at but
+   get an invisible 44px-tall hit area on touch, like iOS hit slop. */
+@media (pointer: coarse) {
+  .ph-dropdown-trigger:has(.ph-filter-menu-trigger),
+  button.ph-filter-menu-trigger {
+    position: relative;
+  }
+  .ph-dropdown-trigger:has(.ph-filter-menu-trigger)::after,
+  button.ph-filter-menu-trigger::after {
+    content: "";
+    position: absolute;
+    inset: -0.5rem -0.125rem;
+  }
+}
+
+/* Horizontal scrollers fade at whichever edge has more content, so a clipped
+   tab or day reads as "swipe for more" rather than a layout bug. Driven by
+   the scroll position itself (no JS); when nothing overflows the timeline is
+   inactive and both fades stay 0. Browsers without scroll timelines show no
+   fade. */
+@property --suite-fade-start { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --suite-fade-end { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@keyframes suite-scroll-fade {
+  0% { --suite-fade-start: 0px; --suite-fade-end: 1.5rem; }
+  8%, 92% { --suite-fade-start: 1.5rem; --suite-fade-end: 1.5rem; }
+  100% { --suite-fade-start: 1.5rem; --suite-fade-end: 0px; }
+}
+@supports (animation-timeline: scroll()) {
+  .ph-tab-control,
+  .suite-scroll-fade {
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 var(--suite-fade-start),
+      #000 calc(100% - var(--suite-fade-end)),
+      transparent
+    );
+    animation: suite-scroll-fade linear both;
+    animation-timeline: scroll(self inline);
+  }
+}
 .suite-calendar-agenda { height: 100%; overflow-y: auto; padding: 0.5rem 1rem; }
 .suite-calendar-agenda .suite-calendar-record-detail { display: block; }
 .suite-calendar-agenda-empty { padding: 4rem 1.25rem; text-align: center; color: var(--ph-text-tertiary); font-size: 0.875rem; }

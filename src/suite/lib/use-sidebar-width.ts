@@ -13,7 +13,7 @@ export const SIDEBAR_RAIL_WIDTH = 56;
 export const SIDEBAR_COLLAPSE_THRESHOLD = 80;
 export const SIDEBAR_MIN_EXPANDED_WIDTH = 180;
 export const SIDEBAR_MAX_WIDTH = 640;
-export const SIDEBAR_DEFAULT_WIDTH = 280;
+export const SIDEBAR_DEFAULT_WIDTH = 256;
 
 /** Shared across Tides / TurtleTime / Kraken / ShellStack / Shelly. */
 export const SUITE_SIDEBAR_WIDTH_KEY = "shellstack:sidebar-width";

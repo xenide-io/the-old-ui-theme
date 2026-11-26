@@ -30,17 +30,24 @@ export function appSwitcherMenuItemClass() {
   return "px-2 py-2";
 }
 
+export function isFramedAppMark(slug: string) {
+  return slug === "turtletime" || slug === "tides";
+}
+
 export function AppSwitcherMark({
   children,
   collapsed,
+  framed = false,
 }: {
   children: ReactNode;
   collapsed?: boolean;
+  framed?: boolean;
 }) {
   return (
     <span
       className={cn(
-        "relative shrink-0",
+        "relative inline-flex shrink-0 items-center justify-center",
+        framed && "drop-shadow-[0_2px_5px_rgb(0_0_0/0.42)]",
         collapsed && "group-hover:scale-[1.02]",
       )}
     >
@@ -78,10 +85,10 @@ export function AppSwitcherChevron({
   return (
     <span
       className={cn(
-        "border-ph-border/80 flex h-5 w-5 shrink-0 items-center justify-center rounded-[var(--ph-radius-control)] border bg-ph-canvas transition-[color,background-color,border-color] duration-150",
+        "border-ph-ink/15 flex h-5 w-5 shrink-0 items-center justify-center rounded-[var(--ph-radius-control)] border bg-ph-ink/[0.06] transition-[color,background-color,border-color] duration-150",
         open
-          ? "border-ph-brand/35 bg-ph-brand/10 text-ph-brand"
-          : "text-ph-mutedtext group-hover:border-ph-border group-hover:bg-ph-surface",
+          ? "border-ph-ink/30 bg-ph-ink/10 text-ph-ink"
+          : "text-ph-mutedtext group-hover:border-ph-ink/25 group-hover:bg-ph-ink/10",
       )}
       aria-hidden
     >
@@ -154,7 +161,10 @@ export function AppSwitcher({
       className={appSwitcherTriggerClass(open, collapsed)}
       data-test="app-switcher-trigger"
     >
-      <AppSwitcherMark collapsed={collapsed}>
+      <AppSwitcherMark
+        collapsed={collapsed}
+        framed={isFramedAppMark(currentApp)}
+      >
         {mark}
         {collapsed ? <AppSwitcherChevron open={open} collapsed /> : null}
       </AppSwitcherMark>
@@ -213,7 +223,11 @@ export function AppSwitcher({
                     alt=""
                     width={28}
                     height={28}
-                    className="h-7 w-7 shrink-0 rounded-md object-contain"
+                    className={cn(
+                      "h-7 w-7 shrink-0 rounded-md object-contain",
+                      isFramedAppMark(app.slug) &&
+                        "drop-shadow-[0_1.5px_3.5px_rgb(0_0_0/0.3)]",
+                    )}
                   />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm font-medium text-ph-ink">

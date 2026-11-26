@@ -1,38 +1,39 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Shelly">
-  <!-- White tile with the traced Shelly snail line-art (black on white). -->
-  <rect x="2" y="2" width="60" height="60" rx="15" fill="#FFFFFF"/>
-  <g transform="translate(6 58) scale(0.00135 -0.00135)" fill="#111114" stroke="none"><path d="M2931 37263 c-1542 -737 -1730 -2870 -339 -3838 427 -297 339 1 1730
--5802 102 -425 101 -430 -391 -950 -1003 -1062 -1175 -1507 -1834 -4748 -1525
--7505 -1398 -10142 668 -13875 2061 -3724 4835 -5715 9185 -6592 2869 -579
-4928 -582 8750 -15 1293 192 3408 506 4700 697 6839 1012 8768 1422 9385 1993
-1103 1021 425 2357 -1733 3414 l-944 462 916 620 c5469 3705 5358 13657 -209
-18536 -2592 2272 -5133 3185 -8865 3185 -3361 0 -5965 -948 -8226 -2994 -501
--453 -824 -546 -824 -235 0 70 301 1416 668 2991 668 2863 668 2863 1053 3101
-1156 713 1317 2506 305 3395 -1583 1390 -3787 234 -3592 -1885 61 -673 61
--673 -1165 -3013 l-1227 -2340 -1303 -10 -1303 -10 -1267 2463 c-1202 2337
--1261 2480 -1155 2784 610 1750 -1309 3465 -2983 2666z m1743 -1216 c309 -354
-379 -713 232 -1191 -205 -669 -183 -731 1300 -3583 1821 -3503 1488 -3127
-2631 -2970 816 112 1053 109 1729 -25 587 -117 813 -127 901 -42 64 63 778
-1394 1586 2958 1470 2844 1470 2844 1345 3365 -208 868 106 1458 852 1598
-1380 258 1829 -1605 545 -2260 -501 -255 -427 -36 -1292 -3813 l-725 -3166
-513 -617 c1210 -1453 1328 -2014 1709 -8068 224 -3562 368 -4603 790 -5688
-820 -2113 2775 -3739 5643 -4695 2847 -948 5589 -1186 7567 -654 l850 228
-1070 -471 c2352 -1034 2946 -1824 1719 -2288 -1707 -647 -14950 -2665 -17489
--2665 -5500 0 -9506 1872 -11922 5573 -2564 3926 -2753 6473 -1075 14490 542
-2586 754 3104 1682 4102 778 837 757 677 322 2415 -188 754 -529 2180 -757
-3170 -228 990 -436 1878 -463 1973 -27 95 -246 260 -486 366 -685 303 -961
-1115 -610 1795 335 647 1332 736 1833 163z m21523 -6801 c6385 -1036 10732
--7090 9753 -13583 -628 -4167 -2948 -6812 -6688 -7626 -6108 -1329 -10963
-4878 -8256 10556 1608 3373 6202 4320 8566 1766 2055 -2219 1699 -6037 -662
--7096 -2082 -935 -4058 98 -4184 2187 -93 1553 1143 2685 2287 2093 607 -313
-709 -1340 148 -1481 -564 -142 -462 -962 120 -962 1033 2 1610 1420 1015 2496
--814 1471 -2971 1452 -3972 -37 -1601 -2380 159 -5650 3046 -5658 2778 -8
-4680 2269 4503 5390 -265 4668 -5206 7028 -9332 4457 -3911 -2438 -4439 -8515
--1057 -12167 l561 -607 -647 327 c-2556 1290 -3718 2796 -4088 5301 -61 411
--201 2166 -311 3898 -312 4898 -436 5802 -952 6962 l-261 588 532 493 c1419
-1314 3729 2427 5782 2786 639 112 3218 59 4097 -83z M5574 23846 c-476 -475 -431 -1229 97 -1644 835 -658 1687 739 970
-1590 -326 388 -715 407 -1067 54z M12075 23992 c-669 -390 -584 -1598 134 -1896 608 -252 1135 289
-1057 1085 -72 728 -654 1124 -1191 811z M7801 22451 c-626 -754 1585 -1648 2460 -995 485 362 676 688 546
-932 -155 288 -335 267 -719 -84 -549 -502 -1237 -469 -1728 82 -224 251 -389
-271 -559 65z"/></g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" data-companion="dot" role="img" aria-label="ShellHub" style="color:var(--fg,#4a1607)">
+  <style>
+    :root{--j0:#ffddd2;--j1:#ffae93;--j2:#ed8c6f;--r0:#c43e1c;--r1:#ff7a50;--r2:#f2b34a;--fg:#4a1607}
+    @media(prefers-color-scheme:dark){:root{--j0:#ffc3de;--j1:#ff6fb1;--j2:#ce91c8;--r0:#5ce1ff;--r1:#ffb35c;--r2:#ff8fd0;--fg:#2a0718}}
+    .jelly{transform-box:view-box;transform-origin:32px 56px;animation:wobble 3.6s ease-in-out infinite}
+    .blink{transform-box:fill-box;transform-origin:center;animation:blink 7s linear infinite}
+    @keyframes wobble{0%,80%,100%{transform:none}40%{transform:scale(1.035,.965)}52%{transform:scale(.975,1.03)}62%{transform:scale(1.015,.985)}71%{transform:scale(.995,1.006)}}
+    @keyframes blink{0%,42%,46%,81%,85%,100%{transform:scaleY(1)}44%,83%{transform:scaleY(.08)}}
+    @media(prefers-reduced-motion:reduce){.jelly,.blink{animation:none!important}}
+  </style>
+  <defs>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#c43e1c" style="stop-color:var(--r0)"/>
+      <stop offset=".5" stop-color="#ff7a50" style="stop-color:var(--r1)"/>
+      <stop offset="1" stop-color="#f2b34a" style="stop-color:var(--r2)"/>
+    </linearGradient>
+    <radialGradient id="jelly" cx=".4" cy=".3" r=".85">
+      <stop offset="0" stop-color="#ffddd2" style="stop-color:var(--j0)"/>
+      <stop offset=".55" stop-color="#ffae93" style="stop-color:var(--j1)"/>
+      <stop offset="1" stop-color="#ed8c6f" style="stop-color:var(--j2)"/>
+    </radialGradient>
+    <radialGradient id="glint" cx=".3" cy=".2" r=".36">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".9"/>
+      <stop offset=".45" stop-color="#ffffff" stop-opacity=".35"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <g class="jelly">
+    <path d="M14 9 C14 9 24 9 32 9 C40 9 50 9 50 9 C56.627 9 62 14.373 62 21 C62 21 62 32 62 32 C62 32 62 43 62 43 C62 49.627 56.627 55 50 55 C50 55 40 55 32 55 C24 55 14 55 14 55 C7.373 55 2 49.627 2 43 C2 43 2 32 2 32 C2 32 2 21 2 21 C2 14.373 7.373 9 14 9 Z" fill="url(#jelly)" fill-opacity=".92" stroke="url(#rim)" stroke-opacity=".9" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M14 9 C14 9 24 9 32 9 C40 9 50 9 50 9 C56.627 9 62 14.373 62 21 C62 21 62 32 62 32 C62 32 62 43 62 43 C62 49.627 56.627 55 50 55 C50 55 40 55 32 55 C24 55 14 55 14 55 C7.373 55 2 49.627 2 43 C2 43 2 32 2 32 C2 32 2 21 2 21 C2 14.373 7.373 9 14 9 Z" fill="url(#glint)"/>
+    <g fill="currentColor" transform="translate(32 32) scale(1.2) translate(-32 -32)">
+      <g class="blink">
+        <path d="M300 241Q253 241 221 270Q189 299 189 365Q189 433 221 461Q253 489 300 489Q347 489 379 461Q411 433 411 365Q411 299 379 270Q347 241 300 241Z" stroke="currentColor" stroke-width=".75" vector-effect="non-scaling-stroke" stroke-linejoin="round" transform="translate(12.74194 35.83065) scale(0.02419355 -0.02419355)"/>
+        <path d="M300 241Q253 241 221 270Q189 299 189 365Q189 433 221 461Q253 489 300 489Q347 489 379 461Q411 433 411 365Q411 299 379 270Q347 241 300 241Z" stroke="currentColor" stroke-width=".75" vector-effect="non-scaling-stroke" stroke-linejoin="round" transform="translate(36.74194 35.83065) scale(0.02419355 -0.02419355)"/>
+      </g>
+      <path d="M132.3 447.19Q132.3 397.4 150.83 360.5Q169.35 323.6 206.73 302.9Q244.11 282.2 300.66 282.2Q381.91 282.2 424.81 327.2Q467.71 372.2 467.71 447.19H407.26Q407.26 390.2 381.59 357.8Q355.91 325.4 300.66 325.4Q245.41 325.4 219.08 357.8Q192.75 390.2 192.75 447.19Z" stroke="currentColor" stroke-width=".75" vector-effect="non-scaling-stroke" stroke-linejoin="round" transform="translate(23.05557 47.87308) scale(0.02981403 -0.02981403)"/>
+    </g>
+  </g>
 </svg>

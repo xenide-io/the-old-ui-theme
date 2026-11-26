@@ -45,7 +45,7 @@ export function SuiteErrorPage({
     description ??
     (notFound
       ? "The address may be wrong, or the page may have moved."
-      : "We hit an unexpected problem. Nothing was lost — try again.");
+      : "Try loading this page again. If you were making a change, check that it was saved before repeating it.");
 
   return (
     <main

@@ -237,7 +237,7 @@ export function SuiteSidebar({
         "ph-btn ph-btn-ghost ph-btn-square h-10 w-10 shrink-0",
         askAiOpen
           ? "bg-ph-brand/10 text-ph-brand"
-          : "text-ph-mutedtext hover:bg-ph-muted hover:text-ph-ink",
+          : "suite-sidebar-tree-control text-ph-mutedtext hover:text-ph-ink",
       )}
     >
       <Sparks className="suite-icon-motion suite-icon-pulse h-4 w-4" aria-hidden />
@@ -255,7 +255,7 @@ export function SuiteSidebar({
         )}
       >
         <div
-          className="flex h-14 shrink-0 items-center gap-1 border-b border-ph-border px-2"
+          className="suite-sidebar__divider flex h-14 shrink-0 items-center gap-1 px-2"
         >
           <button
             ref={askAiBackRef}
@@ -287,7 +287,7 @@ export function SuiteSidebar({
       {appSwitcher || notificationBell ? (
         <div
           className={cn(
-            "flex shrink-0 border-b border-ph-border",
+            "suite-sidebar__header flex shrink-0",
             collapsed
               ? "flex-col items-center gap-1 px-1 py-2"
               : "min-h-14 items-center justify-between gap-2 px-3 py-1",
@@ -307,8 +307,8 @@ export function SuiteSidebar({
       <div
         className={cn(
           "flex min-h-0 flex-1 flex-col",
-          chatOpen ? "min-h-0" : "overflow-y-auto",
-          collapsed ? "px-1.5 pt-2 pb-4" : "px-2 pt-3 pb-8",
+          chatOpen ? "min-h-0" : "suite-sidebar__body overflow-y-auto overscroll-contain",
+          collapsed ? "px-1.5 pt-2 pb-4" : "px-2 pt-2 pb-6",
         )}
       >
         {contextSwitcher ? (
@@ -447,10 +447,10 @@ export function SuiteSidebar({
 
       <div
         className={cn(
-          "shrink-0 border-t border-ph-border",
+          "suite-sidebar__footer shrink-0",
           collapsed
             ? "px-1.5 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))]"
-            : "px-3 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]",
+            : "px-2 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]",
         )}
       >
         <div

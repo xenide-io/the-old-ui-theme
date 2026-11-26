@@ -18,90 +18,97 @@ export interface SuiteTransitionPalette {
   accents: string[];
 }
 
-const PALETTES: Record<
+/**
+ * Each app's gelatin friend: body colour, a readable face (≥6.5:1) and a rim.
+ * The floating companion and the handoff share this table; the destination
+ * index.html covers repeat it inline because they paint before any module.
+ */
+export const SUITE_COMPANION_PALETTES: Record<
   SuiteTransitionSlug,
   Record<SuiteColourMode, SuiteTransitionPalette>
 > = {
   shellstack: {
-    light: {
-      bg: "#edf6ff",
-      fg: "#355773",
-      accents: ["#80acd2", "#a69bd5", "#73b6b3", "#dba18d", "#c9b56e"],
-    },
-    dark: {
-      bg: "#012456",
-      fg: "#cccccc",
-      accents: ["#3b78ff", "#61d6d6", "#f9f1a5", "#f2f2f2", "#e74856"],
-    },
+    light: { bg: "#aab4ff", fg: "#1d2266", accents: ["#3f51d8", "#26c4dc", "#f060b0"] },
+    dark: { bg: "#8a96ff", fg: "#0f1240", accents: ["#c9cfff", "#5ee0f0", "#ff8acb"] },
   },
   tides: {
-    light: {
-      bg: "#f6efff",
-      fg: "#643080",
-      accents: ["#80397b", "#a66ed2", "#cc91ba", "#899bce", "#c2a0dd"],
-    },
-    dark: {
-      bg: "#232136",
-      fg: "#e0def4",
-      accents: ["#eb6f92", "#f6c177", "#9ccfd8", "#c4a7e7", "#ea9a97"],
-    },
+    light: { bg: "#dfb8ed", fg: "#3a1037", accents: ["#80397b", "#9b4795", "#e48ad0"] },
+    dark: { bg: "#b98ae8", fg: "#1f0a30", accents: ["#ead2fb", "#c08be8", "#ff9ad5"] },
   },
   turtletime: {
-    light: {
-      bg: "#edf7ef",
-      fg: "#185a35",
-      accents: ["#34a853", "#81c995", "#47a89a", "#a7b85c", "#60b0c9"],
-    },
-    dark: {
-      bg: "#173521",
-      fg: "#f7ead0",
-      accents: ["#69b879", "#f3c24e", "#a7d7b0", "#e4a18c", "#8fc9bf"],
-    },
+    light: { bg: "#8ad9ac", fg: "#0b3820", accents: ["#207346", "#e58a12", "#d9762b"] },
+    dark: { bg: "#52c088", fg: "#06200f", accents: ["#b6e8c9", "#f09a36", "#6cb4f0"] },
   },
   kraken: {
-    light: {
-      bg: "#f4ead5",
-      fg: "#514332",
-      accents: ["#91643b", "#68724c", "#aa6046", "#8c6373", "#a27b3e"],
-    },
-    dark: {
-      bg: "#29231d",
-      fg: "#f0dfbd",
-      accents: ["#d5ab75", "#b7bd92", "#dc9273", "#c5a6a0", "#e8c99b"],
-    },
+    light: { bg: "#ffd84d", fg: "#4a3500", accents: ["#d49a00", "#ffb800", "#f08a00"] },
+    dark: { bg: "#ffd60a", fg: "#2a2000", accents: ["#fff0a0", "#ffe14d", "#ffb340"] },
   },
   shelly: {
-    light: {
-      bg: "#fff0e9",
-      fg: "#783925",
-      accents: ["#d24726", "#ed8a59", "#e7b36a", "#c97c80", "#b48ba3"],
-    },
-    dark: {
-      bg: "#300a24",
-      fg: "#eeeeec",
-      accents: ["#e95420", "#ad7fa8", "#eeeeec", "#729fcf", "#8ae234"],
-    },
+    light: { bg: "#ffae93", fg: "#4a1607", accents: ["#c43e1c", "#ff7a50", "#f2b34a"] },
+    // Vice City: hot-pink jelly with a cyan-to-sunset rim.
+    dark: { bg: "#ff6fb1", fg: "#2a0718", accents: ["#5ce1ff", "#ffb35c", "#ff8fd0"] },
   },
 };
+const PALETTES = SUITE_COMPANION_PALETTES;
 
+/** Matches each destination index.html cover so the document swap is seamless. */
 const SURFACES: Record<
   SuiteTransitionSlug,
   Record<SuiteColourMode, string>
 > = {
-  shellstack: { light: "#f5f7fa", dark: "#0a0f14" },
-  tides: { light: "#f8f6fc", dark: "#191724" },
-  turtletime: { light: "#f2f3f0", dark: "#0d120f" },
-  kraken: { light: "#fafafa", dark: "#191919" },
-  shelly: { light: "#faf6f2", dark: "#1d1b22" },
+  shellstack: { light: "#f5f7fd", dark: "#111015" },
+  tides: { light: "#80397b", dark: "#1a1720" },
+  turtletime: { light: "#207346", dark: "#151716" },
+  kraken: { light: "#2f2f31", dark: "#1e1e1e" },
+  shelly: { light: "#211538", dark: "#140f24" },
 };
 
-const GLOWS: Record<SuiteTransitionSlug, string> = {
-  shellstack: "#0078d4",
-  tides: "#7719aa",
-  turtletime: "#419359",
-  kraken: "#737373",
-  shelly: "#ac3e26",
+/** Multi-stop ambient washes matching each destination app's chrome atmosphere.
+ * Keep in sync with the pre-React inline handoff covers in each app's index.html. */
+const BACKGROUNDS: Record<
+  SuiteTransitionSlug,
+  Record<SuiteColourMode, string>
+> = {
+  shellstack: {
+    light:
+      "radial-gradient(52% 48% at 14% 12%, rgb(25 159 215 / 0.2), transparent 70%), radial-gradient(48% 50% at 88% 22%, rgb(138 80 216 / 0.18), transparent 72%), radial-gradient(46% 48% at 20% 84%, rgb(238 80 145 / 0.15), transparent 72%), radial-gradient(48% 46% at 82% 88%, rgb(252 121 66 / 0.14), transparent 72%), #f5f7fd",
+    dark:
+      "radial-gradient(52% 48% at 18% 16%, rgb(70 79 235 / 0.28), transparent 70%), radial-gradient(48% 48% at 84% 24%, rgb(25 159 215 / 0.16), transparent 72%), radial-gradient(50% 48% at 50% 88%, rgb(138 80 216 / 0.2), transparent 72%), #111015",
+  },
+  tides: {
+    light:
+      "radial-gradient(52% 48% at 18% 14%, rgb(184 96 178 / 0.34), transparent 70%), radial-gradient(46% 46% at 82% 36%, rgb(228 138 208 / 0.2), transparent 72%), radial-gradient(54% 52% at 84% 88%, rgb(74 20 70 / 0.34), transparent 72%), #80397b",
+    dark:
+      "radial-gradient(50% 48% at 22% 18%, rgb(155 71 149 / 0.28), transparent 70%), radial-gradient(48% 48% at 80% 80%, rgb(192 139 232 / 0.16), transparent 72%), #1a1720",
+  },
+  turtletime: {
+    light:
+      "radial-gradient(52% 48% at 18% 14%, rgb(58 166 106 / 0.3), transparent 70%), radial-gradient(46% 46% at 82% 34%, rgb(229 138 18 / 0.2), transparent 72%), radial-gradient(54% 52% at 84% 88%, rgb(14 54 32 / 0.34), transparent 72%), #207346",
+    dark:
+      "radial-gradient(50% 48% at 22% 18%, rgb(32 115 70 / 0.28), transparent 70%), radial-gradient(48% 48% at 80% 80%, rgb(240 154 54 / 0.16), transparent 72%), #151716",
+  },
+  kraken: {
+    light:
+      "radial-gradient(48% 46% at 50% 34%, rgb(255 214 10 / 0.22), transparent 70%), radial-gradient(48% 48% at 16% 84%, rgb(240 138 0 / 0.14), transparent 72%), radial-gradient(54% 52% at 86% 88%, rgb(18 18 20 / 0.34), transparent 72%), #2f2f31",
+    dark:
+      "radial-gradient(48% 46% at 50% 36%, rgb(255 214 10 / 0.2), transparent 70%), radial-gradient(48% 48% at 20% 84%, rgb(224 168 0 / 0.12), transparent 72%), #1e1e1e",
+  },
+  shelly: {
+    light:
+      "radial-gradient(52% 48% at 14% 12%, rgb(255 95 168 / 0.3), transparent 70%), radial-gradient(46% 48% at 86% 46%, rgb(92 225 255 / 0.16), transparent 72%), radial-gradient(52% 48% at 16% 88%, rgb(255 150 70 / 0.24), transparent 72%), #211538",
+    dark:
+      "radial-gradient(52% 48% at 14% 12%, rgb(255 95 168 / 0.28), transparent 70%), radial-gradient(46% 48% at 86% 46%, rgb(92 225 255 / 0.16), transparent 72%), radial-gradient(52% 48% at 16% 88%, rgb(255 150 70 / 0.2), transparent 72%), #140f24",
+  },
 };
+
+/** Lit core → body → rim-tinted edge of the gelatin fill. */
+export function suiteJellyStops(palette: SuiteTransitionPalette): [string, string, string] {
+  return [
+    `color-mix(in srgb, #fff 58%, ${palette.bg})`,
+    palette.bg,
+    `color-mix(in srgb, ${palette.bg} 70%, ${palette.accents[0] ?? palette.fg})`,
+  ];
+}
 
 /** The destination app canvas, used behind the iris rather than a companion tint. */
 export function suiteTransitionSurface(
@@ -111,17 +118,12 @@ export function suiteTransitionSurface(
   return SURFACES[app][mode];
 }
 
-/** Subtle app-accent glow and a thin ring on the app canvas. */
+/** Multi-stop ambient mesh wash on the destination app's chrome surface. */
 export function suiteTransitionBackground(
   app: SuiteTransitionSlug,
   mode: SuiteColourMode = readSuiteColourMode(),
 ): string {
-  const surface = SURFACES[app][mode];
-  const glow = GLOWS[app];
-  return [
-    `radial-gradient(circle at 50% 46%, ${glow}30 0px, ${glow}12 38%, transparent 72%)`,
-    surface,
-  ].join(", ");
+  return BACKGROUNDS[app][mode];
 }
 
 /** Light-mode surface colours for callers that only need one value. */
@@ -219,52 +221,88 @@ function squareAround(rect: DOMRect, size: number): Box {
 
 let handoffGradientId = 0;
 
-function paintCompanion(root: HTMLElement, palette: SuiteTransitionPalette) {
-  const svg = root.querySelector<SVGSVGElement>("svg[data-companion]");
-  if (!svg) return;
-  svg.style.color = palette.fg;
+type JellyIds = { rim: string; jelly: string; glint: string };
 
-  const gradient = svg.querySelector<SVGLinearGradientElement>("linearGradient");
-  let gradientStroke: string | null = null;
-  if (gradient) {
-    const oldId = gradient.getAttribute("id");
-    if (oldId) {
-      const newId = `suite-handoff-g${++handoffGradientId}`;
-      gradient.setAttribute("id", newId);
-      gradientStroke = `url(#${newId})`;
-      svg.querySelectorAll<SVGElement>("[stroke]").forEach((node) => {
-        if (node.getAttribute("stroke") === `url(#${oldId})`) {
-          node.setAttribute("stroke", gradientStroke!);
-        }
-      });
-    }
-  }
-  const handoffStops = [
-    palette.accents[0] ?? palette.fg,
-    palette.fg,
-    palette.accents[0] ?? palette.fg,
-  ];
-  gradient?.querySelectorAll("stop").forEach((stop, index) => {
-    stop.setAttribute("stop-color", handoffStops[index] ?? palette.fg);
-  });
-
-  svg
-    .querySelectorAll<SVGPathElement>(".terminal-body > path")
-    .forEach((path) => {
-      const fill = path.getAttribute("fill");
-      if (fill && fill !== "none" && !fill.startsWith("url(")) {
-        path.setAttribute("fill", palette.bg);
-      }
-      if (path.getAttribute("stroke")?.startsWith("url(")) {
-        path.setAttribute(
-          "stroke",
-          gradientStroke ?? palette.accents[0] ?? palette.fg,
-        );
-      }
-    });
+/** Fresh rim, gelatin and glint gradients in the destination palette. */
+function jellyDefs(palette: SuiteTransitionPalette): {
+  defs: SVGDefsElement;
+  ids: JellyIds;
+} {
+  const n = ++handoffGradientId;
+  const ids = {
+    rim: `suite-handoff-rim-${n}`,
+    jelly: `suite-handoff-jelly-${n}`,
+    glint: `suite-handoff-glint-${n}`,
+  };
+  const [top, core, edge] = suiteJellyStops(palette);
+  const rim = [0, 1, 2]
+    .map(
+      (i) =>
+        `<stop offset="${i / 2}" stop-color="${palette.accents[i] ?? palette.fg}"/>`,
+    )
+    .join("");
+  const defs = document.createElementNS(SVG_NS, "defs");
+  defs.innerHTML =
+    `<linearGradient id="${ids.rim}" x1="0" y1="0" x2="1" y2="1">${rim}</linearGradient>` +
+    `<radialGradient id="${ids.jelly}" cx=".4" cy=".3" r=".85"><stop offset="0" style="stop-color:${top}"/><stop offset=".55" style="stop-color:${core}"/><stop offset="1" style="stop-color:${edge}"/></radialGradient>` +
+    `<radialGradient id="${ids.glint}" cx=".3" cy=".2" r=".36"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".45" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>`;
+  return { defs, ids };
 }
 
-/** Two paired gradient links: the connection mark used while auth completes. */
+/** One gelatin blob: translucent body with a rim, plus its glint. */
+function jellyBlob(d: string, ids: JellyIds): SVGGElement {
+  const group = document.createElementNS(SVG_NS, "g");
+  const body = document.createElementNS(SVG_NS, "path");
+  body.setAttribute("d", d);
+  body.setAttribute("fill", `url(#${ids.jelly})`);
+  body.setAttribute("fill-opacity", ".92");
+  body.setAttribute("stroke", `url(#${ids.rim})`);
+  body.setAttribute("stroke-opacity", ".9");
+  body.setAttribute("stroke-width", "2.5");
+  body.setAttribute("stroke-linejoin", "round");
+  const glint = document.createElementNS(SVG_NS, "path");
+  glint.setAttribute("d", d);
+  glint.setAttribute("fill", `url(#${ids.glint})`);
+  group.append(body, glint);
+  return group;
+}
+
+function jellyGlow(palette: SuiteTransitionPalette): string {
+  return `drop-shadow(0 5px 8px color-mix(in srgb, ${palette.bg} 55%, transparent))`;
+}
+
+/** Re-skins a cloned companion as the destination app's gelatin. */
+function paintCompanion(
+  root: HTMLElement,
+  palette: SuiteTransitionPalette,
+): JellyIds | null {
+  const svg = root.querySelector<SVGSVGElement>("svg[data-companion]");
+  if (!svg) return null;
+  svg.style.color = palette.fg;
+  // New ids: the hidden original still owns the cloned ones, and url(#id)
+  // resolves to the first match in the document.
+  const { defs, ids } = jellyDefs(palette);
+  svg.prepend(defs);
+  svg
+    .querySelectorAll<SVGPathElement>(".terminal-body > path:not(.friend-detail)")
+    .forEach((path) => {
+      if (path.classList.contains("jelly-glint")) {
+        path.setAttribute("fill", `url(#${ids.glint})`);
+        return;
+      }
+      const fill = path.getAttribute("fill");
+      if (fill && fill !== "none") {
+        path.setAttribute("fill", `url(#${ids.jelly})`);
+        path.setAttribute("fill-opacity", ".92");
+      }
+      if (path.getAttribute("stroke")) {
+        path.setAttribute("stroke", `url(#${ids.rim})`);
+      }
+    });
+  return ids;
+}
+
+/** Two paired gelatin links: the connection mark used while auth completes. */
 function connectionMark(palette: SuiteTransitionPalette): SVGSVGElement {
   const svg = document.createElementNS(SVG_NS, "svg");
   svg.setAttribute("viewBox", "0 0 64 64");
@@ -272,119 +310,64 @@ function connectionMark(palette: SuiteTransitionPalette): SVGSVGElement {
   svg.setAttribute("height", "100%");
   svg.setAttribute("fill", "none");
   svg.setAttribute("aria-hidden", "true");
-
-  const id = `suite-handoff-link-${++handoffGradientId}`;
-  const defs = document.createElementNS(SVG_NS, "defs");
-  const gradient = document.createElementNS(SVG_NS, "linearGradient");
-  gradient.setAttribute("id", id);
-  gradient.setAttribute("x1", "0");
-  gradient.setAttribute("y1", "0");
-  gradient.setAttribute("x2", "1");
-  gradient.setAttribute("y2", "1");
-  [palette.accents[0] ?? palette.fg, palette.fg, palette.accents[0] ?? palette.fg].forEach(
-    (colour, index) => {
-      const stop = document.createElementNS(SVG_NS, "stop");
-      stop.setAttribute("offset", String(index / 2));
-      stop.setAttribute("stop-color", colour);
-      gradient.appendChild(stop);
-    },
-  );
-  defs.appendChild(gradient);
-
-  const path = document.createElementNS(SVG_NS, "path");
-  path.setAttribute(
-    "d",
-    "M13.393 16.393 C16.206 13.580 20.022 12.000 24.000 12.000 C27.978 12.000 31.794 13.580 34.607 16.393 C35.534 17.320 36.335 18.365 36.990 19.500 C38.307 21.780 39.000 24.367 39.000 27.000 C39.000 29.633 38.307 32.220 36.990 34.500 C36.335 35.635 35.534 36.680 34.607 37.607 C31.794 40.420 27.978 42.000 24.000 42.000 C20.022 42.000 16.206 40.420 13.393 37.607 C12.466 36.680 11.665 35.635 11.010 34.500 C9.693 32.220 9.000 29.633 9.000 27.000 C9.000 24.367 9.693 21.780 11.010 19.500 C11.665 18.365 12.466 17.320 13.393 16.393 Z",
-  );
-  const dot = document.createElementNS(SVG_NS, "path");
-  dot.setAttribute("class", "suite-handoff-dot");
-  dot.setAttribute(
-    "d",
-    "M29.393 26.393 C32.206 23.580 36.022 22.000 40.000 22.000 C43.978 22.000 47.794 23.580 50.607 26.393 C51.534 27.320 52.335 28.365 52.990 29.500 C54.307 31.780 55.000 34.367 55.000 37.000 C55.000 39.633 54.307 42.220 52.990 44.500 C52.335 45.635 51.534 46.680 50.607 47.607 C47.794 50.420 43.978 52.000 40.000 52.000 C36.022 52.000 32.206 50.420 29.393 47.607 C28.466 46.680 27.665 45.635 27.010 44.500 C25.693 42.220 25.000 39.633 25.000 37.000 C25.000 34.367 25.693 31.780 27.010 29.500 C27.665 28.365 28.466 27.320 29.393 26.393 Z",
-  );
-  for (const node of [path, dot]) {
-    node.setAttribute("fill", palette.bg);
-    node.setAttribute("stroke", `url(#${id})`);
-    node.setAttribute("stroke-width", "3.5");
-    node.setAttribute("stroke-linejoin", "round");
-  }
-  svg.append(defs, path, dot);
+  const { defs, ids } = jellyDefs(palette);
+  const dot = jellyBlob(SUITE_HANDOFF_LINK_DOT, ids);
+  dot.classList.add("suite-handoff-dot");
+  svg.append(defs, jellyBlob(SUITE_HANDOFF_LINK_PATH, ids), dot);
   return svg;
 }
 
+function morphPath(node: SVGPathElement, to: string): void {
+  const from = node.getAttribute("d") ?? "";
+  try {
+    node
+      .animate([{ d: `path("${from}")` }, { d: `path("${to}")` }], {
+        duration: MORPH_MS,
+        easing: "cubic-bezier(.34,1.56,.64,1)",
+        fill: "forwards",
+      })
+      .finished.then(() => node.setAttribute("d", to))
+      .catch(() => node.setAttribute("d", to));
+  } catch {
+    node.setAttribute("d", to);
+  }
+}
+
 /** Plays the terminal-avatar `connecting` change: body morphs, face hides. */
-function morphToConnection(
-  root: HTMLElement,
-  palette: SuiteTransitionPalette,
-  surface: string,
-) {
+function morphToConnection(root: HTMLElement, palette: SuiteTransitionPalette) {
   const svg = root.querySelector<SVGSVGElement>("svg[data-companion]");
   if (!svg) return;
-  paintCompanion(root, palette);
+  const ids = paintCompanion(root, palette);
+  if (!ids) return;
+  const holder = root.firstElementChild as HTMLElement | null;
+  holder?.style.setProperty("filter", jellyGlow(palette));
 
-  const body = svg.querySelector<SVGPathElement>(
-    ".terminal-body > path:not(.friend-detail)",
-  );
-  const face = svg.querySelector<SVGGElement>(".face-pose");
-  const oldDetail = svg.querySelector<SVGPathElement>(".friend-detail");
-
-  if (body) {
-    body.setAttribute("fill", surface);
-    const from = body.getAttribute("d") ?? "";
-    try {
-      body
-        .animate(
-          [{ d: `path("${from}")` }, { d: `path("${SUITE_HANDOFF_LINK_PATH}")` }],
-          { duration: MORPH_MS, easing: "ease-in-out", fill: "forwards" },
-        )
-        .finished.then(() => body.setAttribute("d", SUITE_HANDOFF_LINK_PATH))
-        .catch(() => body.setAttribute("d", SUITE_HANDOFF_LINK_PATH));
-    } catch {
-      body.setAttribute("d", SUITE_HANDOFF_LINK_PATH);
-    }
-  }
-  face?.animate([{ opacity: 1 }, { opacity: 0 }], {
-    duration: 180,
-    fill: "forwards",
-  });
-  oldDetail?.remove();
-
-  const stroke = body?.getAttribute("stroke") ?? palette.accents[0] ?? palette.fg;
-  const paths = Array.from(
+  const [body, existingDot] = Array.from(
     svg.querySelectorAll<SVGPathElement>(
-      ".terminal-body > path:not(.friend-detail)",
+      ".terminal-body > path:not(.friend-detail):not(.jelly-glint)",
     ),
   );
-  let dot = paths.find((path) => path !== body) ?? null;
-  if (!dot) {
-    dot = document.createElementNS(SVG_NS, "path");
-    dot.setAttribute("d", SUITE_HANDOFF_LINK_DOT);
-    dot.setAttribute("fill", surface);
-    dot.setAttribute("stroke", stroke);
-    dot.setAttribute("stroke-width", "3.5");
-    dot.setAttribute("stroke-linejoin", "round");
-    dot.setAttribute("opacity", "0");
-    body?.parentElement?.appendChild(dot);
-    dot.animate([{ opacity: 0 }, { opacity: 1 }], {
-      duration: 220,
-      fill: "forwards",
-    });
-  } else {
-    const from = dot.getAttribute("d") ?? "";
-    try {
-      dot
-        .animate(
-          [{ d: `path("${from}")` }, { d: `path("${SUITE_HANDOFF_LINK_DOT}")` }],
-          { duration: MORPH_MS, easing: "ease-in-out", fill: "forwards" },
-        )
-        .finished.then(() => dot!.setAttribute("d", SUITE_HANDOFF_LINK_DOT))
-        .catch(() => dot!.setAttribute("d", SUITE_HANDOFF_LINK_DOT));
-    } catch {
-      dot.setAttribute("d", SUITE_HANDOFF_LINK_DOT);
-    }
-  }
-  dot.classList.add("suite-handoff-dot");
+  if (body) morphPath(body, SUITE_HANDOFF_LINK_PATH);
+  const glint = svg.querySelector<SVGPathElement>(".jelly-glint");
+  if (glint) morphPath(glint, SUITE_HANDOFF_LINK_PATH);
+  svg.querySelector<SVGGElement>(".face-pose")?.animate?.(
+    [{ opacity: 1 }, { opacity: 0 }],
+    { duration: 180, fill: "forwards" },
+  );
+  svg.querySelector(".friend-detail")?.remove();
 
+  if (existingDot) {
+    morphPath(existingDot, SUITE_HANDOFF_LINK_DOT);
+    existingDot.classList.add("suite-handoff-dot");
+    return;
+  }
+  const dot = jellyBlob(SUITE_HANDOFF_LINK_DOT, ids);
+  dot.classList.add("suite-handoff-dot");
+  (body?.parentElement ?? svg).appendChild(dot);
+  dot.animate?.([{ opacity: 0 }, { opacity: 1 }], {
+    duration: 220,
+    fill: "forwards",
+  });
 }
 
 function companionStage(
@@ -407,6 +390,7 @@ function companionStage(
     if (paint) paintCompanion(clone, palette);
     stage.appendChild(clone);
   } else {
+    stage.style.filter = jellyGlow(palette);
     stage.appendChild(connectionMark(palette));
   }
   return stage;
@@ -427,7 +411,6 @@ export function startSuiteAppTransition(
   }
 
   const palette = suiteTransitionPalette(app);
-  const surface = suiteTransitionSurface(app);
   const background = suiteTransitionBackground(app);
   const avatar = document.querySelector<HTMLElement>("[data-assistant-avatar]");
   const trigger = document.querySelector<HTMLElement>(
@@ -530,7 +513,7 @@ export function startSuiteAppTransition(
     if (covered) return;
     covered = true;
     await new Promise((resolve) => window.setTimeout(resolve, CENTER_HOLD_MS));
-    morphToConnection(source, palette, surface);
+    morphToConnection(source, palette);
     await new Promise((resolve) => window.setTimeout(resolve, MORPH_MS));
     // Keep the joined-link companion above the iris so it survives the cut.
     vehicle.style.zIndex = "3";

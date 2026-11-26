@@ -110,11 +110,13 @@ function startReturnFlight(cover: HTMLElement): void {
     ".terminal-body > path:not(.friend-detail)",
   );
   const face = svg?.querySelector<SVGGElement>(".face-pose");
+  const glint = svg?.querySelector<SVGPathElement>(".jelly-glint");
   const originalPath = body?.getAttribute("d") ?? "";
   const startAsLink = Boolean(body && originalPath);
   if (body && originalPath) {
     svg?.querySelector(".friend-detail")?.remove();
     body.setAttribute("d", SUITE_HANDOFF_LINK_PATH);
+    glint?.setAttribute("d", SUITE_HANDOFF_LINK_PATH);
     face?.style.setProperty("opacity", "0");
     face?.animate([{ opacity: 0 }, { opacity: 1 }], {
       duration: 200,
@@ -122,15 +124,14 @@ function startReturnFlight(cover: HTMLElement): void {
       fill: "forwards",
     });
 
-    const dot = document.createElementNS(
-      "http://www.w3.org/2000/svg",
-      "path",
-    );
-    dot.setAttribute("d", SUITE_HANDOFF_LINK_DOT);
-    dot.setAttribute("fill", body.getAttribute("fill") ?? "none");
-    dot.setAttribute("stroke", body.getAttribute("stroke") ?? "currentColor");
-    dot.setAttribute("stroke-width", "3.5");
-    dot.setAttribute("stroke-linejoin", "round");
+    // The joined dot is the same gelatin as the body: fill, rim and glint.
+    const dot = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    for (const source of [body, glint]) {
+      if (!source) continue;
+      const part = source.cloneNode(false) as SVGPathElement;
+      part.setAttribute("d", SUITE_HANDOFF_LINK_DOT);
+      dot.appendChild(part);
+    }
     dot.classList.add("suite-handoff-dot");
     body.parentElement?.appendChild(dot);
     dot.animate([{ opacity: 1 }, { opacity: 0 }], {
@@ -139,6 +140,25 @@ function startReturnFlight(cover: HTMLElement): void {
       fill: "forwards",
     });
 
+    const timing = {
+      duration: REVERSE_MS,
+      easing: "cubic-bezier(.34,1.56,.64,1)",
+      fill: "forwards" as const,
+    };
+    try {
+      glint
+        ?.animate(
+          [
+            { d: `path("${SUITE_HANDOFF_LINK_PATH}")` },
+            { d: `path("${originalPath}")` },
+          ],
+          timing,
+        )
+        .finished.then(() => glint.setAttribute("d", originalPath))
+        .catch(() => glint.setAttribute("d", originalPath));
+    } catch {
+      glint?.setAttribute("d", originalPath);
+    }
     try {
       body
         .animate(
@@ -146,7 +166,7 @@ function startReturnFlight(cover: HTMLElement): void {
             { d: `path("${SUITE_HANDOFF_LINK_PATH}")` },
             { d: `path("${originalPath}")` },
           ],
-          { duration: REVERSE_MS, easing: "ease-in-out", fill: "forwards" },
+          timing,
         )
         .finished.then(() => {
           body.setAttribute("d", originalPath);

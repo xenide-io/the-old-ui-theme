@@ -4,11 +4,13 @@ export {
   SuiteCompanionAvatar,
   type CompanionCatalogue,
   type CompanionCharacter,
+  type CompanionPalette,
 } from "./components/companion";
 export { SuiteFloatingAssistant } from "./components/floating-assistant";
 export { SuiteSidebarTree, SuiteSidebarSection, SuiteSidebarTreeBranch, type SuiteSidebarTreeNode } from "./components/sidebar-tree";
 export { SuiteSidebarLinks } from "./components/sidebar-links";
 export { SuiteNotificationInbox } from "./components/notification-inbox";
+export { SuiteEmptyArt } from "./components/suite-empty-art";
 export { SuiteCalendarTimeGrid } from "./components/calendar-time-grid";
 export {
   SuiteCalendarToolbar,
@@ -31,7 +33,11 @@ export {
   SuiteSessionExpiredModal,
   type SuiteSessionExpiredModalProps,
 } from "./components/suite-session-expired-modal";
-export { SuiteNotificationBell } from "./components/suite-notification-bell";
+export {
+  SuiteNotificationBell,
+  SuiteNotificationBellStatus,
+  SuiteNotificationPopover,
+} from "./components/suite-notification-bell";
 export {
   SuiteNotificationSettings,
   type SuiteEmailNotificationPreference,
@@ -41,6 +47,7 @@ export {
 } from "./components/suite-notification-settings";
 export {
   APP_TRANSITION_COLOURS,
+  SUITE_COMPANION_PALETTES,
   SUITE_HANDOFF_LINK_DOT,
   SUITE_HANDOFF_LINK_PATH,
   suiteTransitionBackground,

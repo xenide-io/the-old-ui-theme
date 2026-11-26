@@ -1,25 +1,35 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   COMPANION_APP_THEMES,
-  companionThemeId,
+  companionPalette,
   readColourMode,
 } from "./companion-provider";
 
+function luminance(hex: string) {
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const v = parseInt(hex.slice(i, i + 2), 16) / 255;
+    return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
 describe("companion app themes", () => {
-  it("maps each app to its fixed light and dark theme", () => {
-    expect(COMPANION_APP_THEMES).toEqual({
-      shellstack: { light: "pastel-sky", dark: "powershell" },
-      tides: { light: "microsoft-onenote", dark: "rose-pine-moon" },
-      turtletime: { light: "google-sheets", dark: "turtletime" },
-      kraken: { light: "sepia-light", dark: "sepia-dark" },
-      shelly: { light: "microsoft-powerpoint", dark: "ubuntu-terminal" },
-    });
+  it("gives every app a gelatin palette whose face stays readable on the body", () => {
+    for (const [app, modes] of Object.entries(COMPANION_APP_THEMES)) {
+      for (const [mode, palette] of Object.entries(modes)) {
+        const [high, low] = [luminance(palette.bg), luminance(palette.fg)].sort(
+          (a, b) => b - a,
+        );
+        expect((high + 0.05) / (low + 0.05), `${app} ${mode}`).toBeGreaterThanOrEqual(6.5);
+        expect(palette.accents.length, `${app} ${mode}`).toBeGreaterThanOrEqual(3);
+      }
+    }
   });
 
   it("resolves the current app and mode, with no choice for unknown hosts", () => {
-    expect(companionThemeId("turtletime", "light")).toBe("google-sheets");
-    expect(companionThemeId("turtletime", "dark")).toBe("turtletime");
-    expect(companionThemeId(undefined, "dark")).toBeUndefined();
+    expect(companionPalette("kraken", "light")?.bg).toBe("#ffd84d");
+    expect(companionPalette("shelly", "dark")?.bg).toBe("#ff6fb1");
+    expect(companionPalette(undefined, "dark")).toBeUndefined();
   });
 
   it("keeps Tides and TurtleTime light themes light when the system is dark", () => {

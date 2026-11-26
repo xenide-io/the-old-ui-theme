@@ -41,6 +41,7 @@ export interface SuiteNotificationsResponse {
 export interface SuiteNotificationsContextValue {
   notifications: SuiteNotification[];
   unreadCount: number;
+  status: "unavailable" | "loading" | "ready" | "error";
   refresh: () => void;
   select: (notification: SuiteNotification) => void;
   markAllRead: () => void;
@@ -97,22 +98,28 @@ export function SuiteNotificationsProvider({
   const router = useRouter();
   const [notifications, setNotifications] = useState<SuiteNotification[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
-  const [loadedScope, setLoadedScope] = useState<string | null>(null);
+  const [loadedScope, setLoadedScope] = useState<string | null>();
+  const [failedScope, setFailedScope] = useState<string | null>();
   const currentScope = useRef({ cacheKey, enabled });
+  const requestVersion = useRef(0);
   currentScope.current = { cacheKey, enabled };
 
   const load = useCallback(async () => {
-    if (!enabled) return;
+    if (!enabled || !currentScope.current.enabled || currentScope.current.cacheKey !== cacheKey) {
+      return;
+    }
+    const version = ++requestVersion.current;
+    const isCurrent = () =>
+      version === requestVersion.current &&
+      currentScope.current.enabled &&
+      currentScope.current.cacheKey === cacheKey;
     try {
       const data = await fetchNotifications();
-      if (
-        !currentScope.current.enabled ||
-        currentScope.current.cacheKey !== cacheKey
-      )
-        return;
+      if (!isCurrent()) return;
       setNotifications(data.notifications);
       setUnreadCount(data.unread_count);
       setLoadedScope(cacheKey);
+      setFailedScope(undefined);
       if (cacheKey) {
         try {
           sessionStorage.setItem(
@@ -127,7 +134,7 @@ export function SuiteNotificationsProvider({
         }
       }
     } catch {
-      // Non-critical chrome — never surface bell errors to the user.
+      if (isCurrent()) setFailedScope(cacheKey);
     }
   }, [fetchNotifications, cacheKey, enabled]);
 
@@ -286,7 +293,17 @@ export function SuiteNotificationsProvider({
     () => ({
       notifications: enabled && loadedScope === cacheKey ? notifications : [],
       unreadCount: enabled && loadedScope === cacheKey ? unreadCount : 0,
-      refresh: () => void load(),
+      status: !enabled
+        ? "unavailable"
+        : failedScope === cacheKey
+          ? "error"
+          : loadedScope === cacheKey
+            ? "ready"
+            : "loading",
+      refresh: () => {
+        setFailedScope((failed) => (failed === cacheKey ? undefined : failed));
+        void load();
+      },
       select,
       markAllRead,
     }),
@@ -297,6 +314,7 @@ export function SuiteNotificationsProvider({
       select,
       markAllRead,
       enabled,
+      failedScope,
       loadedScope,
       cacheKey,
     ],

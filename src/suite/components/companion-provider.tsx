@@ -15,6 +15,7 @@ import {
   type CompanionPalette,
 } from "./companion";
 import { SuiteFloatingAssistant } from "./floating-assistant";
+import { SUITE_COMPANION_PALETTES } from "../lib/app-transition";
 import { SuiteCompanionSettings } from "./companion-settings";
 
 type Preferences = {
@@ -56,24 +57,19 @@ export type CompanionApp =
   | "shelly";
 
 /**
- * Companion colours are not a user choice: each app keeps its own named
- * companion theme in light and dark mode. Teammates keep their own theme.
+ * Companion colours are not a user choice: each app's friend is a gelatin in
+ * that app's own colour. Kept out of the catalogue: ShellHub hashes teammates
+ * into that list, so new entries would reshuffle their colours.
  */
 export const COMPANION_APP_THEMES: Record<
   CompanionApp,
-  { light: string; dark: string }
-> = {
-  shellstack: { light: "pastel-sky", dark: "powershell" },
-  tides: { light: "microsoft-onenote", dark: "rose-pine-moon" },
-  turtletime: { light: "google-sheets", dark: "turtletime" },
-  kraken: { light: "sepia-light", dark: "sepia-dark" },
-  shelly: { light: "microsoft-powerpoint", dark: "ubuntu-terminal" },
-};
+  { light: CompanionPalette; dark: CompanionPalette }
+> = SUITE_COMPANION_PALETTES;
 
-export function companionThemeId(
+export function companionPalette(
   app: CompanionApp | undefined,
   mode: "light" | "dark",
-): string | undefined {
+): CompanionPalette | undefined {
   return app ? COMPANION_APP_THEMES[app][mode] : undefined;
 }
 
@@ -121,7 +117,7 @@ const CompanionContext = createContext<
   | (Appearance & {
       catalogue: CompanionCatalogue | null;
       character: CompanionCharacter | null;
-      themeId: string | undefined;
+      palette: CompanionPalette | undefined;
       assetError: string;
       activity: Activity;
       setActivity(activity: Activity): void;
@@ -149,7 +145,7 @@ export function SuiteCompanionProvider({
   ...appearance
 }: Appearance & { children: ReactNode }) {
   const colourMode = useColourMode();
-  const themeId = companionThemeId(appearance.app, colourMode);
+  const palette = companionPalette(appearance.app, colourMode);
   const [catalogue, setCatalogue] = useState<CompanionCatalogue | null>(null);
   const [character, setCharacter] = useState<CompanionCharacter | null>(null);
   const [assetError, setAssetError] = useState("");
@@ -218,7 +214,7 @@ export function SuiteCompanionProvider({
         ...appearance,
         catalogue,
         character,
-        themeId,
+        palette,
         assetError,
         activity: editorActivity ?? activity,
         setActivity,
@@ -250,8 +246,13 @@ export function CompanionAvatar({
   actionId?: string;
   palette?: CompanionPalette;
 }) {
-  const { catalogue, character, preferences, themeId, activity } =
-    useCompanion();
+  const {
+    catalogue,
+    character,
+    preferences,
+    palette: appPalette,
+    activity,
+  } = useCompanion();
   const selectedId = catalogue?.characters.some(
     (c) => c.id === preferences.characterId,
   )
@@ -276,10 +277,9 @@ export function CompanionAvatar({
     <SuiteCompanion
       catalogue={catalogue}
       character={character}
-      themeId={themeId}
       actionId={actionId ?? (animated ? activity.actionId : "idle")}
       size={size}
-      palette={palette}
+      palette={palette ?? appPalette}
       motion={animated && preferences.motion}
     />
   );
@@ -306,13 +306,10 @@ export function SuiteCompanionHost({
   suspended?: boolean;
   children: ReactNode;
 }) {
-  const { preferences, catalogue, themeId, activity, cue, setCue } =
+  const { preferences, catalogue, palette, activity, cue, setCue } =
     useCompanion();
   const [settingsOpen, setSettingsOpen] = useState(false);
   const menuOpen = cue?.mode === "menu";
-  const theme = catalogue?.themes.find(
-    (candidate) => candidate.id === themeId,
-  );
   return (
     <SuiteFloatingAssistant
       open={open}
@@ -326,7 +323,7 @@ export function SuiteCompanionHost({
       onDismissCue={() => setCue(null)}
       motion={preferences.motion}
       palette={
-        theme ?? {
+        palette ?? {
           bg: "var(--ph-surface)",
           fg: "var(--ph-text-primary)",
           accents: [

@@ -120,6 +120,7 @@ export function Modal({
         <Dialog.Content
           id={id}
           data-test={panelDataTest}
+          data-layout={customLayout ? "custom" : "standard"}
           className={cn("ph-modal-panel", sizeMap[size], className)}
           aria-modal="true"
           {...(ariaLabel ? { "aria-label": ariaLabel } : {})}
@@ -127,18 +128,24 @@ export function Modal({
           style={zIndex ? { zIndex } : undefined}
           {...(description ? {} : { "aria-describedby": undefined })}
           onOpenAutoFocus={(event) => {
+            const panel = event.currentTarget as HTMLElement;
+            const active = document.activeElement;
             restoreFocusRef.current =
-              lastFocusRef.current ??
-              (document.activeElement instanceof HTMLElement
-                ? document.activeElement
-                : null);
-            // Land on the first text field when there is one, so toolbar
-            // buttons (pin, close) don't grab focus and pop their tooltips.
-            const field = (
-              event.currentTarget as HTMLElement
-            ).querySelector<HTMLElement>(
-              "[data-autofocus], input:not([type=hidden]):not([disabled]), textarea:not([disabled])",
+              active instanceof HTMLElement &&
+              active !== document.body &&
+              !panel.contains(active)
+                ? active
+                : lastFocusRef.current;
+            const explicit = panel.querySelector<HTMLElement>(
+              "[data-autofocus]:not([disabled]):not([data-autofocus='false'])",
             );
+            // Do not summon a touch keyboard before the user has seen the form.
+            const field = explicit ??
+              (window.matchMedia?.("(pointer: coarse)").matches
+                ? panel
+                : panel.querySelector<HTMLElement>(
+                    "input:not([type=hidden]):not([disabled]), textarea:not([disabled])",
+                  ));
             if (field) {
               event.preventDefault();
               field.focus();
@@ -159,8 +166,11 @@ export function Modal({
           {customLayout ? (
             <>
               <Dialog.Title className="sr-only">
-                {ariaLabel ?? "Dialog"}
+                {title ?? ariaLabel ?? "Dialog"}
               </Dialog.Title>
+              {description ? (
+                <Dialog.Description className="sr-only">{description}</Dialog.Description>
+              ) : null}
               {children}
             </>
           ) : (

@@ -1,6 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { startSuiteAppTransition } from "./app-transition";
+import {
+  SUITE_COMPANION_PALETTES,
+  startSuiteAppTransition,
+  suiteTransitionBackground,
+  suiteTransitionSurface,
+} from "./app-transition";
 
 const rect = (left: number, top: number, width: number, height: number) =>
   ({
@@ -75,7 +80,7 @@ describe("startSuiteAppTransition", () => {
     expect(stages?.[0]?.querySelector(".suite-handoff-dot")).not.toBeNull();
   });
 
-  it("uses the destination palette for the connection link", async () => {
+  it("re-skins the link as the destination app's gelatin", async () => {
     avatar();
     const handle = startSuiteAppTransition("kraken");
     const overlay = document.getElementById("suite-app-transition");
@@ -84,17 +89,22 @@ describe("startSuiteAppTransition", () => {
     const target = overlay?.querySelectorAll<HTMLElement>(
       "[data-suite-handoff-companion]",
     )[0];
-    const body = target?.querySelector(".terminal-body > path");
-    expect(body?.getAttribute("fill")).toBe("#fafafa");
+    const fill = target?.querySelector(".terminal-body > path")?.getAttribute("fill");
+    expect(fill).toMatch(/^url\(#suite-handoff-jelly-\d+\)$/);
+    const jelly = target?.querySelector(fill!.slice(4, -1));
+    expect(jelly?.querySelectorAll("stop")[1]?.getAttribute("style")).toContain(
+      SUITE_COMPANION_PALETTES.kraken.light.bg,
+    );
     handle.cancel();
   });
 
-  it("falls back to the connection link when the avatar is hidden", async () => {
+  it("falls back to a gelatin connection link when the avatar is hidden", async () => {
     const handle = startSuiteAppTransition("shellstack", { enabled: true });
     const stages = document.querySelectorAll(
       "#suite-app-transition [data-suite-handoff-companion] svg",
     );
     expect(stages.length).toBe(1);
+    expect(stages[0]?.querySelector("radialGradient[id^='suite-handoff-jelly']")).not.toBeNull();
     expect(document.querySelector("#suite-app-transition img")).toBeNull();
     await handle.cover();
   });
@@ -106,5 +116,27 @@ describe("startSuiteAppTransition", () => {
     expect(node.style.visibility).toBe("");
     expect(document.getElementById("root")?.hasAttribute("inert")).toBe(false);
     expect(document.getElementById("suite-app-transition")).toBeNull();
+  });
+
+  it("matches each destination app's chrome tone and multi-stop ambient wash", () => {
+    expect(suiteTransitionSurface("shellstack", "light")).toBe("#f5f7fd");
+    expect(suiteTransitionSurface("tides", "light")).toBe("#80397b");
+    expect(suiteTransitionSurface("turtletime", "light")).toBe("#207346");
+    expect(suiteTransitionSurface("kraken", "light")).toBe("#2f2f31");
+    expect(suiteTransitionSurface("shelly", "light")).toBe("#211538");
+
+    for (const app of [
+      "shellstack",
+      "tides",
+      "turtletime",
+      "kraken",
+      "shelly",
+    ] as const) {
+      for (const mode of ["light", "dark"] as const) {
+        const bg = suiteTransitionBackground(app, mode);
+        expect(bg.match(/radial-gradient\(/g)?.length ?? 0).toBeGreaterThanOrEqual(2);
+        expect(bg.endsWith(suiteTransitionSurface(app, mode))).toBe(true);
+      }
+    }
   });
 });

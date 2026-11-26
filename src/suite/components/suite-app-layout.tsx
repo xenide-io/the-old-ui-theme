@@ -37,8 +37,9 @@ export interface SuiteAppLayoutProps {
 
 /**
  * Responsive ShellStack app shell. One content tree (no duplicate children),
- * one `#main-content` landmark. Desktop: fixed sidebar + scrollable main.
- * Mobile: header + main + bottom nav.
+ * one `#main-content` landmark. Desktop: sidebar on the window chrome with
+ * `#main-content` as an inset, rounded content card. Mobile: header + main +
+ * bottom nav, edge to edge.
  */
 export function SuiteAppLayout({
   sidebar,
@@ -85,7 +86,7 @@ export function SuiteAppLayout({
       </a>
       <aside
         aria-label="Sidebar"
-        className="suite-app-layout__sidebar relative hidden shrink-0 flex-col overflow-visible border-r ease-out lg:flex"
+        className="suite-app-layout__sidebar relative hidden shrink-0 flex-col overflow-visible ease-out lg:flex"
         style={{ width: `${sidebarWidth}px` }}
         data-collapsed={collapsed ? "true" : "false"}
         data-resizing={resizing ? "true" : undefined}
@@ -132,7 +133,7 @@ export function SuiteAppLayout({
         ) : null}
       </aside>
 
-      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+      <div className="suite-app-layout__column flex min-h-0 min-w-0 flex-1 flex-col">
         {mobileHeader ? (
           <div className="shrink-0 lg:hidden">{mobileHeader}</div>
         ) : null}
