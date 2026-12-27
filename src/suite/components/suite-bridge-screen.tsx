@@ -182,6 +182,7 @@ export function BridgeScreen({
   onWorkspaceChange,
   workspaceSwitcher,
   headerContent,
+  actionRowAccessory,
   spinner: LoadingSpinner = BrandSpinner,
 }: {
   spinner?: SuiteSpinnerComponent;
@@ -227,6 +228,10 @@ export function BridgeScreen({
   onWorkspaceChange?: (id: string) => void;
   workspaceSwitcher?: ReactNode;
   headerContent?: ReactNode;
+  actionRowAccessory?: (
+    bridge: BridgeDefinition,
+    object: BridgeObject,
+  ) => ReactNode;
 }) {
   function bridgeId(bridge: { slug: string; label: string }) {
     return `${bridge.slug}:${bridge.label}`;
@@ -712,19 +717,26 @@ export function BridgeScreen({
                           : "On demand · off"}
                     </span>
                   </span>
-                  {feed ? null : (
-                    <Toggle
-                      label={enabled ? "On" : "Off"}
-                      checked={enabled}
-                      disabled={!canManage || busy || !isConnected(connection)}
-                      onChange={(event) =>
-                        void changeChoice(
-                          selected.slug,
-                          actionKey,
-                          event.target.checked ? "on" : "off",
-                        )
-                      }
-                    />
+                  {feed && !actionRowAccessory ? null : (
+                    <div className="flex shrink-0 items-center gap-2">
+                      {actionRowAccessory
+                        ? actionRowAccessory(selected, object)
+                        : null}
+                      {feed ? null : (
+                        <Toggle
+                          label={enabled ? "On" : "Off"}
+                          checked={enabled}
+                          disabled={!canManage || busy || !isConnected(connection)}
+                          onChange={(event) =>
+                            void changeChoice(
+                              selected.slug,
+                              actionKey,
+                              event.target.checked ? "on" : "off",
+                            )
+                          }
+                        />
+                      )}
+                    </div>
                   )}
                 </div>
               );

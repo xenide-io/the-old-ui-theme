@@ -104,6 +104,27 @@ export function Modal({
     };
   }, [open]);
 
+  // Dropdown menus lock body pointer events while open. Opening this dialog
+  // from a menu item can leave `pointer-events: none` on <body> after close,
+  // which blocks every later click on the page.
+  useEffect(() => {
+    if (open) return;
+    const restore = () => {
+      if (document.querySelector(".ph-modal-overlay")) return;
+      if (document.querySelector('[role="menu"]')) return;
+      if (document.body.style.pointerEvents === "none") {
+        document.body.style.pointerEvents = "";
+      }
+    };
+    const frame = window.requestAnimationFrame(restore);
+    const timer = window.setTimeout(restore, 50);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.clearTimeout(timer);
+      restore();
+    };
+  }, [open]);
+
   return (
     <Dialog.Root
       open={open}

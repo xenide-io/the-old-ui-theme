@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { fetchPaletteEmojis, fetchPaletteIcons, findPaletteIcons, hasMonoIcon, monoIconUrl, paletteIconBase, paletteIconSrc, paletteMaskSrc, setPaletteUrl } from './palette-api';
+import { fetchPaletteEmojis, fetchPaletteIcons, findPaletteIcons, hasMonoIcon, knownIconMono, loadIconMono, monoIconUrl, paletteIconBase, paletteIconIdentity, paletteIconSrc, paletteMaskSrc, resetIconMonoCache, setPaletteUrl } from './palette-api';
 
-afterEach(() => { vi.unstubAllGlobals(); setPaletteUrl(null); });
+afterEach(() => { vi.unstubAllGlobals(); setPaletteUrl(null); resetIconMonoCache(); });
 
 describe('Palette client', () => {
   it('uses separate icon and emoji endpoints', async () => {
@@ -52,5 +52,28 @@ describe('monochrome icon hints', () => {
     const marked = 'https://media.xenide.io/svgrepo/a/b.svg?mono=1';
     expect(monoIconUrl(marked)).toBe(marked);
     expect(hasMonoIcon('https://media.xenide.io/svgrepo/a/b.svg?mono=10')).toBe(false);
+  });
+
+  it('reads Palette mono for a saved icon that has no hint', async () => {
+    const icon = 'https://media.xenide.io/svgrepo/akar-interface-icons/378698-shield.svg';
+    expect(paletteIconIdentity(icon)).toEqual({
+      collection: 'akar-interface-icons',
+      id: '378698-shield',
+    });
+    expect(knownIconMono(icon)).toBeNull();
+    expect(knownIconMono('https://media.xenide.io/svgrepo/fluent-emoji/1f389.svg')).toBe(false);
+    expect(knownIconMono('/uploads/logo.png')).toBe(false);
+    setPaletteUrl('https://palette.example.test');
+    const fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ mono: true }),
+    });
+    vi.stubGlobal('fetch', fetch);
+    await expect(loadIconMono(icon)).resolves.toBe(true);
+    expect(fetch).toHaveBeenCalledWith(
+      'https://palette.example.test/icons/akar-interface-icons/378698-shield',
+      { headers: { Accept: 'application/json' } },
+    );
+    expect(knownIconMono(icon)).toBe(true);
   });
 });

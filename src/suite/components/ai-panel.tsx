@@ -173,8 +173,8 @@ export function SuiteAiPanel({
   editMessage,
   cancelMessage,
   clearChat,
-  brandIcon: BrandIcon,
-  activityIcon: ActivityIcon,
+  brandIcon: _brandIcon,
+  activityIcon: _activityIcon,
   spinner: Spinner,
   open: openProp,
   onOpenChange,
@@ -608,8 +608,6 @@ export function SuiteAiPanel({
     -1,
   );
 
-  const Icon = BrandIcon ?? Sparks;
-
   return (
     <aside
       className="flex h-full min-h-0 flex-1 flex-col bg-ph-surface"
@@ -790,13 +788,7 @@ export function SuiteAiPanel({
                 className="flex shrink-0 items-start gap-2.5"
                 data-test="ask-ai-assistant"
               >
-                <span
-                  className="suite-msg-avatar mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center text-ph-brand"
-                  aria-hidden
-                >
-                  <Icon className="h-7 w-7" />
-                </span>
-                <div className="suite-msg-bubble min-w-0 flex-1 space-y-2.5 pt-0.5">
+                <div className="suite-msg-bubble min-w-0 flex-1 space-y-2.5">
                   <div className="text-sm leading-relaxed text-ph-ink">
                     <Suspense
                       fallback={
@@ -978,17 +970,7 @@ export function SuiteAiPanel({
           })}
 
           {waiting ? (
-            <div className="flex items-center gap-2.5" aria-hidden>
-              <span
-                className="flex h-7 w-7 shrink-0 items-center justify-center text-ph-brand"
-                data-test="ask-ai-activity-avatar"
-              >
-                {ActivityIcon ? (
-                  <ActivityIcon className="h-7 w-7" />
-                ) : (
-                  <Icon className="h-5 w-5" />
-                )}
-              </span>
+            <div className="flex items-center" aria-hidden>
               <div className="flex items-center gap-1.5 py-2">
                 <span className="suite-think-dot h-1.5 w-1.5 rounded-full bg-ph-mutedtext" />
                 <span className="suite-think-dot suite-think-dot--2 h-1.5 w-1.5 rounded-full bg-ph-mutedtext" />

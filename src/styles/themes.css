@@ -141,16 +141,6 @@
 /* OneNote — classic Microsoft OneNote plum #80397b on lavender paper. */
 [data-theme="note"] {
   color-scheme: light;
-  --suite-chrome-tone: #80397b;
-  --suite-chrome-art:
-    radial-gradient(26rem 18rem at 0% 0%, rgb(184 96 178 / 0.24), transparent 68%),
-    radial-gradient(28rem 22rem at 100% 100%, rgb(84 26 80 / 0.26), transparent 70%);
-  --suite-chrome-ink: #ffffff;
-  --suite-chrome-ink-2: rgb(255 255 255 / 0.8);
-  --suite-chrome-ink-3: rgb(255 255 255 / 0.62);
-  --suite-chrome-frost: 94%;
-  --suite-chrome-glyph: rgb(255 255 255 / 0.92);
-  --suite-pill-tone: rgb(255 255 255 / 0.16);
   --ph-canvas: #fdfcfe;
   --ph-surface: #ffffff;
   --ph-muted: #f5f0fa;
@@ -192,8 +182,7 @@
 
 [data-theme="note-dark"] {
   color-scheme: dark;
-  /* OneNote after dark — plum-tinted pages in a deep purple notebook pane. */
-  --suite-chrome-tone: #2a2035;
+  /* OneNote after dark — plum-tinted pages on a calm dark inset frame. */
   --ph-canvas: #1a1720;
   --ph-surface: #221e29;
   --ph-muted: #2a2532;
@@ -245,27 +234,14 @@
   --ph-data-7: #b146c2;
 }
 
-/* Excel — white grid beside classic Microsoft Excel spruce #207346; warm
-   turtle-shell orange (#d9762b / #e58a12) for glyphs, selection and primary CTAs,
-   mirroring Kraken's Apple Notes warm gold accenting. */
+/* Excel — white grid beside pastel sage chrome and spruce #207346 accents. */
 [data-theme="turtletime"] {
   color-scheme: light;
-  --suite-tint: #d9762b;
-  --suite-chrome-tone: #207346;
-  --suite-chrome-art:
-    radial-gradient(26rem 18rem at 0% 0%, rgb(58 166 106 / 0.22), transparent 68%),
-    radial-gradient(28rem 22rem at 100% 100%, rgb(229 138 18 / 0.16), transparent 70%);
-  --suite-chrome-ink: #ffffff;
-  --suite-chrome-ink-2: rgb(255 255 255 / 0.82);
-  --suite-chrome-ink-3: rgb(255 255 255 / 0.64);
-  --suite-chrome-frost: 94%;
-  --suite-chrome-glyph: #ffd494;
-  --suite-pill-tone: rgb(255 255 255 / 0.16);
   --ph-canvas: #f9faf9;
   --ph-surface: #ffffff;
   --ph-muted: #f2f4f3;
   --ph-toolbar: #e9ecea;
-  --ph-surface-inset: #eef1ef;
+  --ph-surface-inset: #eef4f0;
   --ph-border: #dde2df;
   --ph-border-strong: #8c958f;
   --ph-text-primary: hsl(0 0% 5%);
@@ -304,12 +280,9 @@
   --ph-data-7: #9a6a12;
 }
 
-/* Excel dark — neutral graphite grid, spruce pane and warm orange CTAs/glyphs. */
+/* Excel dark — neutral graphite grid, calm forest-slate frame and warm CTAs. */
 [data-theme="turtletime-dark"] {
   color-scheme: dark;
-  --suite-tint: #f09a36;
-  --suite-chrome-tone: #19281f;
-  --suite-chrome-glyph: #ffc470;
   --ph-canvas: #151716;
   --ph-surface: #1d201e;
   --ph-muted: #252926;
@@ -466,16 +439,11 @@
 
 [data-theme="kraken-light"] {
   color-scheme: light;
-  /* Apple Notes — white paper beside a solid graphite folder pane; Notes yellow
-     for glyphs, selection and buttons, a deeper gold wherever text must read. */
-  --suite-tint: #d49a00;
-  --suite-chrome-tone: #2f2f31;
-  --suite-chrome-ink: #ffffff;
-  --suite-chrome-ink-2: rgb(255 255 255 / 0.8);
-  --suite-chrome-ink-3: rgb(255 255 255 / 0.62);
-  --suite-chrome-frost: 94%;
-  --suite-chrome-glyph: #ffd60a;
-  --suite-pill-tone: rgb(255 255 255 / 0.16);
+  /* Apple Notes — white paper beside a soft stone sidebar; Notes yellow for
+     document highlights and buttons, monochrome ink for navigation chrome. */
+  --suite-tint: #1d1d1f;
+  --suite-chrome-tone: #f5f5f7;
+  --suite-chrome-glyph: #3a3a3c;
   --ph-canvas: #ffffff;
   --ph-surface: #ffffff;
   --ph-muted: #f5f5f7;
@@ -530,10 +498,9 @@
 
 [data-theme="kraken-dark"] {
   color-scheme: dark;
-  /* Apple Notes after dark — graphite pane, near-black paper, Notes yellow. */
-  --suite-tint: #ffd60a;
-  --suite-chrome-tone: #282828;
-  --suite-pill-tone: #3a3a3c;
+  /* Apple Notes after dark — calm dark inset frame, near-black paper, Notes yellow. */
+  --suite-tint: #f5f5f7;
+  --suite-chrome-tone: #18181a;
   --ph-canvas: #1e1e1e;
   --ph-surface: #232323;
   --ph-muted: #2a2a2a;

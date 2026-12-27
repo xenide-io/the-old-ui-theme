@@ -224,6 +224,31 @@ export function SuiteCompanionProvider({
       }}
     >
       {children}
+      {catalogue && character ? (
+        <span
+          data-suite-companion-template=""
+          aria-hidden="true"
+          style={{
+            position: "fixed",
+            right: 23,
+            bottom: 16,
+            width: 48,
+            height: 48,
+            visibility: "hidden",
+            pointerEvents: "none",
+            zIndex: -1,
+          }}
+        >
+          <SuiteCompanion
+            catalogue={catalogue}
+            character={character}
+            actionId="idle"
+            size={48}
+            palette={palette}
+            motion={false}
+          />
+        </span>
+      ) : null}
     </CompanionContext.Provider>
   );
 }

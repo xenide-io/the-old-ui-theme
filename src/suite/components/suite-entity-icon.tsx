@@ -1,8 +1,8 @@
 "use client";
 
-import type { CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { Folder } from 'lucide-react';
-import { hasMonoIcon, paletteIconSrc } from "@/suite/lib/palette-api";
+import { knownIconMono, loadIconMono, paletteIconIdentity } from "@/suite/lib/palette-api";
 import { SuiteIconImage } from "./suite-icon-image";
 import { cn } from "@/lib/cn";
 
@@ -24,6 +24,35 @@ export function automaticEntityColour(label: string): string {
       0,
     ) % ENTITY_COLOURS.length;
   return ENTITY_COLOURS[index];
+}
+
+/**
+ * Palette's `mono` flag. Unknown Palette icons start as single-colour so a
+ * line icon does not flash its SVG's default black before the flag arrives.
+ */
+function useIconMono(
+  imageUrl: string | null | undefined,
+  forced: boolean | undefined,
+): boolean | null {
+  const known = forced === undefined ? knownIconMono(imageUrl) : null;
+  const [mono, setMono] = useState<boolean | null>(known);
+  useEffect(() => {
+    if (forced !== undefined) return;
+    if (known !== null) {
+      setMono(known);
+      return;
+    }
+    if (!imageUrl) return;
+    let cancel = false;
+    void loadIconMono(imageUrl).then((value) => {
+      if (!cancel) setMono(value);
+    });
+    return () => {
+      cancel = true;
+    };
+  }, [forced, imageUrl, known]);
+  if (forced !== undefined) return null;
+  return known !== null ? known : mono;
 }
 
 /**
@@ -61,8 +90,7 @@ export function SuiteEntityIcon({
     : !imageUrl
       ? automaticEntityColour(label ?? "")
       : null;
-  // Sidebars set --suite-entity-plate (no tile) and --suite-entity-lift (pastel
-  // towards white) so tinted line icons stay legible on solid chrome.
+  // Navigation can use one ink and no tile, while directories keep entity colours.
   const plate = (fill: string) => `var(--suite-entity-plate, ${fill})`;
   const ink = tint
     ? `color-mix(in oklab, ${tint}, #fff var(--suite-entity-lift, 0%))`
@@ -70,17 +98,17 @@ export function SuiteEntityIcon({
   const neutralBackground = plate("var(--ph-muted, rgba(127,127,127,0.08))");
   // Fluent emoji are full-colour artwork; a tint plate would change them.
   const isEmoji = Boolean(imageUrl?.includes("/svgrepo/fluent-emoji/"));
-  // Monochrome icons inherit the theme text colour (white in dark mode); a tint
-  // replaces that with the entity colour.
-  const isMono = !isEmoji && (mono ?? hasMonoIcon(imageUrl));
+  const lookedUp = useIconMono(imageUrl, mono);
+  // Line and single-colour artwork follows the surrounding text colour.
+  // Palette's manifest is the source; the URL hint is the same fact, stored.
+  const isMono =
+    !isEmoji &&
+    (mono ??
+      (lookedUp === null ? Boolean(imageUrl && paletteIconIdentity(imageUrl)) : lookedUp));
 
   if (imageUrl) {
-    // A tinted Palette icon is one colour either way; masking it (rather than a
-    // server-rendered hex) lets the colour follow CSS, e.g. the sidebar pastel.
-    const recolour = Boolean(
-      tinted && tint && paletteIconSrc(imageUrl, tint) !== imageUrl,
-    );
-    const masked = isMono || recolour;
+    // Only line art is recoloured. Full-colour artwork stays an image.
+    const masked = isMono;
     return (
       <span
         className={cn(
@@ -96,14 +124,19 @@ export function SuiteEntityIcon({
               : neutralBackground,
           // Monochrome artwork is a mask; ink follows the theme (white in
           // dark mode). Intrinsic colour artwork stays an <img> untouched.
-          color: isMono && !tinted ? "var(--ph-text-primary)" : undefined,
+          color:
+            isMono && !tinted
+              ? "var(--suite-entity-ink, var(--ph-text-primary))"
+              : undefined,
           ...style,
         }}
       >
         <SuiteIconImage
           url={imageUrl}
           mono={masked}
-          tint={masked && tinted ? ink : null}
+          tint={
+            masked && tinted && ink ? `var(--suite-entity-ink, ${ink})` : null
+          }
           className="h-full w-full object-contain"
         />
       </span>
@@ -118,7 +151,7 @@ export function SuiteEntityIcon({
         className,
       )}
       style={{
-        color: ink ?? "var(--ph-mutedtext)",
+        color: `var(--suite-entity-ink, ${ink ?? "var(--ph-text-tertiary)"})`,
         backgroundColor: tint ? plate(`${tint}18`) : neutralBackground,
         ...style,
       }}

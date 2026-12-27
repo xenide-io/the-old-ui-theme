@@ -79,6 +79,8 @@ export interface SuiteIntegrationPickerProps {
   dataTest?: string;
   /** Host-specific context, such as the workspace to connect to. */
   headerContent?: ReactNode;
+  /** Optional diagnostic notice when upstream Composio catalogue discovery is degraded. */
+  catalogWarning?: string | null;
   compact?: boolean;
 }
 
@@ -136,6 +138,7 @@ const BRIDGE_MARK: Record<string, { src: string; name: string }> = {
   turtletime: { src: "/turtletime-icon.svg", name: "TurtleTime" },
   tides: { src: "/tides-icon.svg", name: "Tides" },
   kraken: { src: "/kraken-icon.svg", name: "Kraken" },
+  shellstack: { src: "/icon-shellstack.svg", name: "ShellStack" },
 };
 
 export function suiteAppsForIntegration(
@@ -178,6 +181,7 @@ export function SuiteIntegrationPicker({
   description = "Connect an app to this workspace securely.",
   dataTest = "suite-integration-picker",
   headerContent,
+  catalogWarning = null,
   compact = false,
 }: SuiteIntegrationPickerProps) {
   const [query, setQuery] = useState("");
@@ -530,43 +534,46 @@ export function SuiteIntegrationPicker({
         description={description}
         size={compact ? "lg" : "xl"}
         dataTest={dataTest}
-        className={
+        className={cn(
+          "!flex flex-col",
           compact
-            ? "flex max-h-[min(46rem,calc(100dvh-2rem))] flex-col p-0 [&>.ph-modal-header]:px-4 [&>.ph-modal-header]:py-3"
-            : undefined
-        }
+            ? "!h-[min(42rem,calc(100dvh-2rem))] !max-h-[calc(100dvh-2rem)] p-0 [&>.ph-modal-header]:px-4 [&>.ph-modal-header]:py-3"
+            : "!h-[min(46rem,calc(100dvh-2rem))] !max-h-[calc(100dvh-2rem)]",
+        )}
         bodyClassName={cn(
-          "!overflow-hidden",
-          compact && "!m-0 !flex min-h-0 flex-col !p-4",
+          "!flex min-h-0 flex-1 flex-col !overflow-hidden",
+          compact && "!m-0 !p-4",
         )}
       >
         <div
-          className={compact ? "flex min-h-0 flex-col gap-3" : "space-y-4"}
+          className={cn(
+            "flex min-h-0 flex-1 flex-col",
+            compact ? "gap-2.5" : "gap-3",
+          )}
           data-compact={compact || undefined}
         >
-          {headerContent}
+          {headerContent ? <div className="shrink-0">{headerContent}</div> : null}
           {connectionError ? (
-            <p className="text-sm text-ph-danger" role="alert">
+            <p className="shrink-0 text-sm text-ph-danger" role="alert">
               {connectionError}
             </p>
           ) : null}
-          <label
-            className="inline-flex w-fit cursor-pointer items-center gap-2 text-sm text-ph-ink"
-            data-test={`${dataTest}-bridge-only`}
-          >
-            <input
-              type="checkbox"
-              role="switch"
-              className="ph-toggle"
-              checked={bridgeOnly}
-              onChange={(event) => setBridgeOnly(event.target.checked)}
-              aria-label="App sync only"
-            />
-            <Bridge3d className="h-4 w-4 shrink-0 text-ph-subtle" aria-hidden />
-            <span>App sync only</span>
-          </label>
+          {catalogWarning ? (
+            <div
+              role="status"
+              data-test={`${dataTest}-catalog-warning`}
+              className="shrink-0 rounded-[var(--ph-radius-control)] border border-[var(--ph-warning)]/35 bg-[var(--ph-warning-bg)] px-3 py-2 text-xs leading-5 text-[var(--ph-warning-text)]"
+            >
+              {catalogWarning}
+            </div>
+          ) : null}
           <div
-            className={cn("grid md:grid-cols-2", compact ? "gap-2" : "gap-4")}
+            className={cn(
+              "relative z-20 grid shrink-0 items-center",
+              compact
+                ? "gap-2 md:grid-cols-[minmax(0,1fr)_12rem_auto]"
+                : "gap-2.5 md:grid-cols-[minmax(0,1fr)_13.5rem_auto]",
+            )}
           >
             <div className="relative">
               <Search
@@ -627,7 +634,7 @@ export function SuiteIntegrationPicker({
                 />
               </button>
               {categoryMenuOpen ? (
-                <div className="absolute z-20 mt-2 max-h-[min(22rem,calc(100dvh-12rem))] w-full max-w-full overflow-hidden rounded-[var(--ph-radius-overlay)] border border-[var(--ph-border-control)] bg-[var(--ph-surface-overlay)] p-2 shadow-[var(--ph-shadow-floating)]">
+                <div className="absolute z-20 mt-2 flex max-h-[min(18rem,calc(100dvh-16rem))] w-full max-w-full flex-col overflow-hidden rounded-[var(--ph-radius-overlay)] border border-[var(--ph-border-control)] bg-[var(--ph-surface-overlay)] p-2 shadow-[var(--ph-shadow-floating)]">
                   <Input
                     ref={categorySearchRef}
                     value={categoryQuery}
@@ -648,7 +655,7 @@ export function SuiteIntegrationPicker({
                     id={`${dataTest}-category-options`}
                     role="listbox"
                     aria-label="Integration categories"
-                    className="mt-2 max-h-52 overflow-y-auto"
+                    className="mt-2 max-h-48 min-h-0 flex-1 overflow-y-auto"
                     data-test="integration-category-options"
                   >
                     {categoryValues.map((value) => (
@@ -683,14 +690,27 @@ export function SuiteIntegrationPicker({
                 </div>
               ) : null}
             </div>
+            <label
+              className="inline-flex w-fit shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap text-xs font-medium text-ph-ink md:justify-self-end"
+              data-test={`${dataTest}-bridge-only`}
+            >
+              <input
+                type="checkbox"
+                role="switch"
+                className="ph-toggle"
+                checked={bridgeOnly}
+                onChange={(event) => setBridgeOnly(event.target.checked)}
+                aria-label="App sync only"
+              />
+              <Bridge3d className="h-3.5 w-3.5 shrink-0 text-ph-subtle" aria-hidden />
+              <span>App sync only</span>
+            </label>
           </div>
 
           <div
             ref={scrollViewportRef}
-            className={cn(
-              "min-h-0 w-full overflow-y-auto pr-1",
-              compact ? "max-h-[min(48dvh,24rem)]" : "max-h-[min(60vh,32rem)]",
-            )}
+            data-test={`${dataTest}-viewport`}
+            className="min-h-0 w-full flex-1 overflow-y-auto px-0.5 pb-2 pt-0.5 pr-1.5"
           >
             {loading || catalogLoading ? (
               <div
@@ -700,6 +720,38 @@ export function SuiteIntegrationPicker({
                 {Array.from({ length: SKELETON_COUNT }, (_, index) => (
                   <IntegrationSkeletonCard key={index} />
                 ))}
+              </div>
+            ) : filtered.length === 0 ? (
+              <div
+                className="flex min-h-40 flex-col items-center justify-center rounded-[var(--ph-radius-surface)] border border-dashed border-ph-border px-4 py-8 text-center"
+                data-test={`${dataTest}-empty`}
+              >
+                <p className="text-sm font-medium text-ph-ink">
+                  No matching apps found
+                </p>
+                <p className="mt-1 max-w-md text-xs text-ph-subtle">
+                  {activeSearch.trim() || activeCategory !== "all" || bridgeOnly
+                    ? "Try clearing your search or category filters."
+                    : "No apps are currently available in this catalogue."}
+                </p>
+                {activeSearch.trim() ||
+                activeCategory !== "all" ||
+                bridgeOnly ? (
+                  <Button
+                    type="button"
+                    variant="tertiary"
+                    size="sm"
+                    className="mt-3"
+                    onClick={() => {
+                      setQuery("");
+                      onSearchChange?.("");
+                      selectCategory("all");
+                      if (bridgeOnly) setBridgeOnly(false);
+                    }}
+                  >
+                    Reset filters
+                  </Button>
+                ) : null}
               </div>
             ) : (
               <div
@@ -797,7 +849,7 @@ export function SuiteIntegrationPicker({
                   return (
                     <div
                       key={item.id}
-                      className="flex min-h-36 min-w-0 flex-col justify-between rounded-[var(--ph-radius-surface)] border border-ph-border bg-ph-surface p-4"
+                      className="flex min-w-0 flex-col justify-between gap-3 rounded-[var(--ph-radius-surface)] border border-ph-border bg-ph-surface p-3.5"
                     >
                       <button
                         type="button"
@@ -808,17 +860,17 @@ export function SuiteIntegrationPicker({
                         }
                         aria-expanded={longDescription ? isExpanded : undefined}
                       >
-                        <span className="flex items-start gap-3">
+                        <span className="flex items-start gap-2.5">
                           <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-ph-muted text-ph-ink">
                             {item.icon ?? (
                               <Plug className="h-4 w-4" aria-hidden />
                             )}
                           </span>
                           <span className="min-w-0">
-                            <span className="block truncate font-medium text-ph-ink">
+                            <span className="block truncate text-sm font-medium text-ph-ink">
                               {item.label}
                             </span>
-                            <span className="mt-1 block text-xs text-ph-subtle">
+                            <span className="mt-0.5 block text-xs leading-4 text-ph-subtle">
                               {text}
                             </span>
                             {longDescription ? (
@@ -834,63 +886,68 @@ export function SuiteIntegrationPicker({
                           </span>
                         </span>
                       </button>
-                      {bridgeApps.length > 0 ? (
-                        <div
-                          className="mt-3 flex flex-wrap items-center gap-1.5"
-                          aria-label="Syncs into ShellStack apps"
-                        >
-                          {bridgeApps.map((app) => {
-                            const mark = BRIDGE_MARK[app];
-                            if (!mark) return null;
-                            return (
-                              <Tooltip
-                                key={app}
-                                content={`Syncs into ${mark.name}`}
-                                side="top"
-                              >
-                                <img
-                                  src={mark.src}
-                                  alt=""
-                                  className="h-5 w-5"
-                                  data-test={`${dataTest}-${item.id}-app-${app}`}
-                                />
-                              </Tooltip>
-                            );
-                          })}
-                        </div>
-                      ) : null}
-                      {schemes.length > 0 ? (
-                        <div
-                          className="mt-3 flex flex-wrap gap-1.5"
-                          aria-label="Connection methods"
-                        >
-                          {schemes.map((scheme) => (
-                            <span
-                              key={scheme}
-                              className="rounded-full border border-ph-border bg-ph-muted px-2 py-1 text-[0.6875rem] font-medium text-ph-subtle"
-                              data-test={`${dataTest}-${item.id}-auth-${scheme.toLowerCase()}`}
+                      <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+                        <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+                          {bridgeApps.length > 0 ? (
+                            <div
+                              className="flex flex-wrap items-center gap-1"
+                              aria-label="Syncs into ShellStack apps"
                             >
-                              {authSchemeLabel(scheme)}
-                            </span>
-                          ))}
+                              {bridgeApps.map((app) => {
+                                const mark = BRIDGE_MARK[app];
+                                if (!mark) return null;
+                                return (
+                                  <Tooltip
+                                    key={app}
+                                    content={`Syncs into ${mark.name}`}
+                                    side="top"
+                                  >
+                                    <img
+                                      src={mark.src}
+                                      alt=""
+                                      className="h-4 w-4"
+                                      data-test={`${dataTest}-${item.id}-app-${app}`}
+                                    />
+                                  </Tooltip>
+                                );
+                              })}
+                            </div>
+                          ) : null}
+                          {schemes.length > 0 ? (
+                            <div
+                              className="flex flex-wrap gap-1"
+                              aria-label="Connection methods"
+                            >
+                              {schemes.map((scheme) => (
+                                <span
+                                  key={scheme}
+                                  className="rounded-full border border-ph-border bg-ph-muted px-2 py-0.5 text-[0.6875rem] font-medium text-ph-subtle"
+                                  data-test={`${dataTest}-${item.id}-auth-${scheme.toLowerCase()}`}
+                                >
+                                  {authSchemeLabel(scheme)}
+                                </span>
+                              ))}
+                            </div>
+                          ) : null}
                         </div>
-                      ) : null}
-                      <Button
-                        type="button"
-                        variant="primary"
-                        className="mt-3 self-start"
-                        disabled={
-                          Boolean(item.unavailableReason) || item.connecting
-                        }
-                        onClick={() => connectItem(item)}
-                      >
-                        <span className="flex items-center gap-1.5">
-                          <Plug className="h-3.5 w-3.5" aria-hidden />
-                          {item.connecting
-                            ? "Connecting..."
-                            : (item.unavailableReason ?? "Connect")}
-                        </span>
-                      </Button>
+                        <Button
+                          type="button"
+                          variant="primary"
+                          size="sm"
+                          className="shrink-0"
+                          disabled={
+                            Boolean(item.unavailableReason) || item.connecting
+                          }
+                          onClick={() => connectItem(item)}
+                        >
+                          <span className="flex items-center gap-1.5">
+                            <Plug className="h-3.5 w-3.5" aria-hidden />
+                            {item.connecting
+                              ? "Connecting..."
+                              : (item.unavailableReason ?? "Connect")}
+                          </span>
+                        </Button>
+                      </div>
                     </div>
                   );
                 })}
@@ -905,7 +962,7 @@ export function SuiteIntegrationPicker({
           </div>
 
           {connectedItems.length > 0 && onDisconnect ? (
-            <div className="space-y-2 border-t border-ph-border pt-4">
+            <div className="max-h-40 shrink-0 space-y-2 overflow-y-auto border-t border-ph-border pt-3 pr-1">
               <h3 className="font-medium text-ph-ink">Connected apps</h3>
               {connectedItems.map((item) => (
                 <div

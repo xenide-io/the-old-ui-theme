@@ -129,6 +129,9 @@ function dock(ox: number, oy: number, area: Bounds, size: number): Home {
 const reduced = () =>
   matchMedia("(prefers-reduced-motion: reduce)").matches ||
   document.documentElement.dataset.reduceMotion === "true";
+/** Same breakpoint as the inset content card (64rem tracks the root font size). */
+const contentCard = () =>
+  typeof matchMedia === "function" && matchMedia("(min-width: 64rem)").matches;
 const mix = (colour: string, amount: number, base: string) =>
   `color-mix(in srgb, ${colour} ${amount}%, ${base})`;
 
@@ -344,12 +347,20 @@ export function SuiteFloatingAssistant({
         mainRect && mainRect.top > vTop && mainRect.top < vTop + vHeight * 0.25
           ? mainRect.top
           : vTop;
+      const bottomNav = document.querySelector<HTMLElement>(".suite-bottom-nav");
+      const bottomNavRect = bottomNav ? bottomNav.getBoundingClientRect() : null;
+      const bottomChrome =
+        bottomNavRect &&
+        bottomNavRect.height > 0 &&
+        bottomNavRect.top > vTop + vHeight * 0.6
+          ? bottomNavRect.top
+          : vTop + vHeight;
       const left = Math.max(vLeft, sidebarRight, mainLeft) + GAP,
         top = Math.max(vTop, topChrome) + GAP,
         right = (mainRect && mainRect.width > 0
           ? Math.min(mainRect.right, vLeft + vWidth)
           : vLeft + vWidth) - GAP,
-        bottom = vTop + vHeight - GAP;
+        bottom = bottomChrome - GAP;
       setBounds({
         left,
         top,
@@ -635,6 +646,19 @@ export function SuiteFloatingAssistant({
           Math.max(DRAWER_MIN, Math.min(DRAWER_MAX, drawerSize)),
           Math.max(DRAWER_MIN, viewportWidth - 48),
         );
+  // Wide windows: the panel is a pane of the content card, not a full-bleed page.
+  const docked = open && !cue && viewportWidth >= 640 && contentCard();
+  useEffect(() => {
+    const root = document.documentElement;
+    if (!docked) {
+      root.style.removeProperty("--suite-assistant-dock");
+      return;
+    }
+    root.style.setProperty("--suite-assistant-dock", `${Math.round(drawerWidth)}px`);
+    return () => {
+      root.style.removeProperty("--suite-assistant-dock");
+    };
+  }, [docked, drawerWidth]);
   const menuAccents = palette.accents.length
     ? palette.accents
     : DEFAULT_PALETTE.accents;
@@ -729,7 +753,7 @@ export function SuiteFloatingAssistant({
                 (open && !cue) || (cue && cue.mode !== "menu")
                   ? "none"
                   : "auto",
-              cursor: dragging ? "grabbing" : "grab",
+              cursor: dragging ? "grabbing" : "pointer",
               touchAction: "none",
               display: "grid",
               placeItems: "center",
@@ -757,6 +781,7 @@ export function SuiteFloatingAssistant({
               const originY = placeRef.current.y;
               const area = bounds;
               const size = target;
+              const buttonEl = event.currentTarget;
               let moved = false;
               const samples = [{ x: startX, y: startY, t: performance.now() }];
               drag.current = {
@@ -767,11 +792,6 @@ export function SuiteFloatingAssistant({
                 originY,
                 moved: false,
               };
-              try {
-                event.currentTarget.setPointerCapture(pointerId);
-              } catch {
-                /* optional */
-              }
               const raw = (clientX: number, clientY: number): Home => ({
                 ox: clamp(
                   originX + clientX - startX - area.left,
@@ -791,6 +811,13 @@ export function SuiteFloatingAssistant({
                     DRAG_THRESHOLD
                 )
                   return;
+                if (!moved) {
+                  try {
+                    buttonEl.setPointerCapture(pointerId);
+                  } catch {
+                    /* optional */
+                  }
+                }
                 moved = true;
                 if (drag.current) drag.current.moved = true;
                 suppressClick.current = true;
@@ -873,12 +900,7 @@ export function SuiteFloatingAssistant({
               style={{
                 display: "grid",
                 placeItems: "center",
-                // Light passing through the jelly tints the surface below it.
-                filter: `drop-shadow(0 ${menuOpen ? 0 : 5}px ${menuOpen ? 14 : 6}px ${mix(
-                  palette.bg,
-                  menuOpen ? 70 : 55,
-                  "transparent",
-                )})`,
+                filter: "drop-shadow(0 3px 4px rgb(0 0 0 / 0.24))",
               }}
             >
               {avatar}
@@ -1170,14 +1192,22 @@ export function SuiteFloatingAssistant({
             hidden={!open || !!cue}
             data-test="assistant-chat"
             data-testid="assistant-chat"
-            className="border-ph-border bg-ph-surface border-l shadow-[var(--ph-drawer-shadow)]"
+            data-docked={docked ? "true" : undefined}
+            className={
+              docked
+                ? "suite-docked-panel border-ph-border bg-ph-canvas border-l"
+                : "border-ph-border bg-ph-surface border-l shadow-[var(--ph-drawer-shadow)]"
+            }
             style={{
               position: "absolute",
-              top: 0,
-              right: 0,
-              bottom: 0,
+              top: docked ? "calc(var(--suite-window-gap, 0.5rem) + 1px)" : 0,
+              right: docked ? "calc(var(--suite-window-gap, 0.5rem) + 1px)" : 0,
+              bottom: docked ? "calc(var(--suite-window-gap, 0.5rem) + 1px)" : 0,
               width: viewportWidth < 640 ? "100%" : drawerWidth,
-              height: "100%",
+              height: docked ? "auto" : "100%",
+              borderRadius: docked
+                ? "0 calc(var(--suite-window-radius, 0.75rem) - 1px) calc(var(--suite-window-radius, 0.75rem) - 1px) 0"
+                : undefined,
               pointerEvents: "auto",
               overflow: "hidden",
               display: open && !cue ? "flex" : undefined,

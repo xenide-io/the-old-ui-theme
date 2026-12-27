@@ -1040,15 +1040,21 @@ html[data-marketing-paused] .marketing-landing :is([data-hero], [data-reveal], .
     var(--suite-chrome-ink, var(--ph-text-primary)) 9%,
     transparent
   );
-  --suite-chrome-pill: var(--suite-pill-tone, var(--ph-surface-raised));
-  /* Microsoft Fluent 2 Mica (fluent2.microsoft.design/material & WinUI BackdropMaterial):
-     persistent navigation panes are smooth, opaque, grain-free surfaces with a broad
-     diffused ambient luminosity bloom — never a coarse paper/sandpaper noise filter.
-     Transient Acrylic surfaces (.suite-mobile-drawer, .suite-app-bar) add WinUI's
-     256×256 2% micro-dither solely to prevent 8-bit blur banding. */
+  --suite-chrome-pill: var(
+    --suite-pill-tone,
+    color-mix(
+      in oklab,
+      color-mix(in oklab, var(--suite-tint, var(--ph-accent)) 58%, var(--suite-ink-1)) 12%,
+      transparent
+    )
+  );
+  /* Microsoft Fluent 2 Mica / macOS sidebar sheen: smooth, grain-free tinted
+     chrome with a gentle top-lit luminosity bloom — no dark bottom muddiness on
+     light pastel sidebars. Transient Acrylic surfaces (.suite-mobile-drawer,
+     .suite-app-bar) add WinUI's 256×256 2% micro-dither against 8-bit banding. */
   --suite-mica-wash:
-    radial-gradient(130% 95% at 0% 0%, rgb(255 255 255 / 0.11), transparent 64%),
-    linear-gradient(180deg, rgb(255 255 255 / 0.05) 0%, transparent 42%, rgb(0 0 0 / 0.08) 100%);
+    radial-gradient(125% 85% at 0% 0%, rgb(255 255 255 / 0.45), transparent 64%),
+    linear-gradient(180deg, rgb(255 255 255 / 0.25) 0%, transparent 45%);
   --suite-acrylic-dither: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.85' numOctaves='1' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='table' tableValues='0 .02'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   --suite-chrome-material: var(--suite-mica-wash), var(--suite-chrome-art, linear-gradient(transparent, transparent));
   --suite-window-gap: 0.5rem;
@@ -1123,10 +1129,13 @@ html[data-marketing-paused] .marketing-landing :is([data-hero], [data-reveal], .
   background: var(--suite-chrome-pill);
 }
 
-/* Light sidebars are solid colour: keep each client's hue but as a pastel, so a
-   blue star still reads as "the blue client" on green or purple (≥3:1). */
+/* Light sidebars are pastel: keep full saturation on client/project colours
+   in light mode, and lift them gently against dark chrome in dark mode. */
 html:not(.dark) :is(.suite-app-layout__sidebar, .suite-mobile-drawer) {
-  --suite-entity-lift: 55%;
+  --suite-entity-lift: 0%;
+}
+html.dark :is(.suite-app-layout__sidebar, .suite-mobile-drawer) {
+  --suite-entity-lift: 35%;
 }
 
 /* Sidebar glyphs, macOS-style: 18px symbols in one accent tint per app, so
@@ -1147,12 +1156,20 @@ html:not(.dark) :is(.suite-app-layout__sidebar, .suite-mobile-drawer) {
 
 html.dark .suite-app-layout,
 html.dark .suite-mobile-drawer {
+  --suite-mica-wash:
+    radial-gradient(130% 95% at 0% 0%, rgb(255 255 255 / 0.06), transparent 64%),
+    linear-gradient(180deg, transparent 42%, rgb(0 0 0 / 0.14) 100%);
   --suite-chrome-line: color-mix(in oklab, var(--ph-text-primary) 11%, transparent);
   --suite-chrome-pill: var(
     --suite-pill-tone,
-    color-mix(in oklab, var(--ph-text-primary) 11%, var(--suite-chrome))
+    color-mix(
+      in oklab,
+      color-mix(in oklab, var(--suite-tint, var(--ph-accent)) 45%, var(--ph-text-primary)) 14%,
+      transparent
+    )
   );
 }
+
 .suite-app-layout {
   background: var(--ph-canvas);
 }
@@ -1177,6 +1194,29 @@ html.dark .suite-mobile-drawer {
     box-shadow:
       0 1px 2px hsl(0deg 0% 0% / 0.05),
       0 0.75rem 2rem -1rem hsl(0deg 0% 0% / 0.14);
+    /* The assistant reserves this so the page sits beside it, inside the card. */
+    padding-right: var(--suite-assistant-dock, 0px);
+  }
+  /* Right-hand panels share the content card: same inset, radius and surface. */
+  .suite-docked-panel {
+    top: calc(var(--suite-window-gap, 0.5rem) + 1px) !important;
+    right: calc(var(--suite-window-gap, 0.5rem) + 1px) !important;
+    bottom: calc(var(--suite-window-gap, 0.5rem) + 1px) !important;
+    height: auto !important;
+    border-radius: 0 calc(var(--suite-window-radius, 0.75rem) - 1px)
+      calc(var(--suite-window-radius, 0.75rem) - 1px) 0;
+    background: var(--ph-canvas);
+    box-shadow: none;
+  }
+  .suite-docked-fill {
+    top: var(--suite-window-gap, 0.5rem) !important;
+    right: var(--suite-window-gap, 0.5rem) !important;
+    bottom: var(--suite-window-gap, 0.5rem) !important;
+    left: var(--tides-sidebar-width, 0px) !important;
+    height: auto !important;
+    border-radius: var(--suite-window-radius, 0.75rem);
+    background: var(--ph-canvas);
+    box-shadow: none;
   }
 }
 
@@ -1259,6 +1299,15 @@ html.dark .suite-mobile-drawer {
     background:
       var(--suite-chrome-material),
       var(--suite-chrome);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .suite-mobile-drawer {
+    background:
+      var(--suite-chrome-material),
+      var(--suite-chrome);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 }
 
@@ -1346,42 +1395,44 @@ html.dark .suite-mobile-drawer {
 }
 
 .suite-settings-mobile-bar {
-  background: color-mix(in oklab, var(--ph-canvas) 88%, transparent);
-  -webkit-backdrop-filter: blur(0.75rem) saturate(1.2);
-  backdrop-filter: blur(0.75rem) saturate(1.2);
+  background: var(--ph-canvas);
 }
 
+:is(.suite-settings-sidebar, .ph-settings-layout__sidebar, .ph-settings-layout__mobile-nav > nav) {
+  background: var(--ph-surface-inset);
+}
 .suite-settings-sidebar {
   padding: 0.375rem 0.375rem 0.75rem;
   border: 1px solid var(--ph-border-subtle);
   border-radius: var(--ph-radius-surface);
-  background: var(--ph-surface-inset);
+}
+:is(.suite-settings-sidebar, .suite-settings-mobile-nav, .ph-settings-nav) svg {
+  color: light-dark(#44464a, #d2d3d6);
 }
 
 .ph-nav-highlight,
 .ph-nav-highlight:hover,
 .ph-nav-current,
-.ph-nav-current:hover,
-.ph-settings-nav__item--active,
-.ph-settings-nav__item--active:hover {
+.ph-nav-current:hover {
   background: color-mix(in oklab, var(--ph-selected-text) 16%, var(--ph-surface));
 }
+.ph-settings-nav__item--active,
+.ph-settings-nav__item--active:hover {
+  background: color-mix(in oklab, var(--ph-text-primary) 11%, var(--ph-surface-inset));
+  color: var(--ph-text-primary);
+}
+.suite-settings-mobile-nav .ph-settings-nav__item--active {
+  border-color: var(--ph-border);
+}
 
-/* In the shell sidebar and drawer, the selected row is a raised pill of the
-   content card's material (after the rules above so hover cannot undo it). */
+/* In the shell sidebar and drawer, the selected row is a flat, borderless tonal
+   pastel pill (matching the deployed suite and native macOS sidebars). */
 .suite-sidebar :is(.ph-nav-highlight, .ph-nav-current),
 .suite-mobile-drawer :is(.ph-nav-highlight, .ph-nav-current) {
   background: var(--suite-chrome-pill);
-  box-shadow:
-    0 0 0 1px var(--suite-chrome-line),
-    0 1px 2px hsl(0deg 0% 0% / 0.06);
+  box-shadow: none;
 }
 
-@supports not (backdrop-filter: blur(1px)) {
-  .suite-settings-mobile-bar {
-    background: var(--ph-canvas);
-  }
-}
 @media (min-width: 640px) {
   .suite-settings-mobile-nav {
     margin-inline: calc(-1 * var(--suite-page-pad-x-sm));
@@ -1445,8 +1496,6 @@ html.dark .suite-mobile-drawer {
   position: sticky;
   top: 0;
   width: 100%;
-  /* Pinned to the scrollport top; height in vh (not %) so the cancelling
-     negative margin below matches it — % margins resolve against width. */
   height: 100vh;
   flex: none;
   margin-bottom: -100vh;
@@ -1818,6 +1867,13 @@ button:active > .ph-card {
     background: var(--ph-canvas);
   }
 }
+@media (prefers-reduced-transparency: reduce) {
+  .suite-app-bar {
+    background: var(--ph-canvas);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
 @media (forced-colors: active) {
   :is(.suite-app-layout, .suite-mobile-drawer, .suite-app-bar) {
     background: Canvas;
@@ -1827,6 +1883,77 @@ button:active > .ph-card {
 
 .suite-notification-popover {
   background: var(--ph-surface-overlay);
+}
+
+/* Empty-state art is decorative; its entrance never delays copy or actions. */
+.suite-empty-art {
+  --art-accent: var(--ph-accent);
+  --art-detail: var(--ph-accent);
+  --art-secondary: var(--ph-blue, var(--art-accent));
+  display: block;
+  inline-size: min(clamp(12rem, 23vw, 19rem), 100%);
+  block-size: auto;
+  margin-inline: auto;
+}
+.suite-empty-art[data-compact] { inline-size: min(6.25rem, 100%); }
+.suite-empty-art[data-compact].today-hero-art { inline-size: min(9.5rem, 100%); }
+.suite-empty-art[data-compact].today-empty-art { inline-size: min(8.75rem, 100%); }
+.suite-empty-art__background-top {
+  stop-color: color-mix(in oklab, var(--art-secondary) 15%, var(--ph-surface));
+}
+.suite-empty-art__background-bottom {
+  stop-color: color-mix(in oklab, var(--art-accent) 20%, var(--ph-surface));
+}
+.suite-empty-art__shadow {
+  fill: color-mix(in oklab, var(--art-accent) 12%, transparent);
+}
+.suite-empty-art__ornaments {
+  stroke: var(--art-accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  fill: none;
+  opacity: .65;
+}
+.suite-empty-art__objects {
+  fill: var(--ph-surface);
+  stroke: color-mix(in oklab, var(--art-accent) 65%, var(--ph-text-primary));
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.suite-empty-art__wash {
+  fill: color-mix(in oklab, var(--art-accent) 17%, var(--ph-surface));
+}
+.suite-empty-art__offset {
+  fill: color-mix(in oklab, var(--art-accent) 26%, var(--ph-surface));
+  stroke: none;
+}
+.suite-empty-art__detail {
+  fill: var(--art-detail);
+  stroke: none;
+}
+.suite-empty-art__secondary {
+  stroke: color-mix(in oklab, var(--art-secondary) 60%, var(--ph-text-primary));
+}
+.suite-empty-art__secondary:not([fill]) {
+  fill: color-mix(in oklab, var(--art-secondary) 23%, var(--ph-surface));
+}
+.suite-empty-art__draw { fill: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .suite-empty-art:not([data-compact]) .suite-empty-art__arrive {
+    animation: suite-empty-art-arrive 620ms cubic-bezier(.2,.75,.25,1) both;
+  }
+  .suite-empty-art:not([data-compact]) .suite-empty-art__draw {
+    animation: suite-empty-art-trace 420ms 220ms ease-out both;
+  }
+}
+@keyframes suite-empty-art-arrive {
+  from { opacity: 0; transform: translateY(-9px); }
+  65% { opacity: 1; }
+}
+@keyframes suite-empty-art-trace {
+  from { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  to { stroke-dasharray: 1; stroke-dashoffset: 0; }
 }
 
 /* ── Bottom navigation ────────────────────────────────────────────────── */
@@ -1909,11 +2036,7 @@ button:active > .ph-card {
   }
 }
 
-/* ── Mobile bottom sheets ───────────────────────────────────────────────
-   Below lg, every ph-modal becomes a sheet pinned to the bottom edge —
-   the native phone/tablet pattern (Apple HIG, Material 3). Desktop keeps
-   the centred dialog. The overlay's p-4 is removed so the sheet truly
-   touches the screen edges, with safe-area padding for its actions. */
+/* Phones get edge-to-edge sheets; wider touch layouts get an inset sheet. */
 @media (max-width: 1023.98px) {
   .ph-modal-overlay {
     align-items: flex-end !important;
@@ -1943,6 +2066,17 @@ button:active > .ph-card {
   .ph-modal-panel[data-layout="standard"] .ph-modal-footer {
     margin-top: 0.75rem;
     padding-top: 0.75rem;
+  }
+}
+
+@media (min-width: 40rem) and (max-width: 63.999rem) {
+  .ph-modal-panel {
+    width: calc(100% - 3rem) !important;
+    max-width: 42rem !important;
+    margin-inline: auto !important;
+    bottom: 0.75rem !important;
+    max-height: calc(100dvh - 1.5rem) !important;
+    border-radius: var(--ph-radius-overlay) !important;
   }
 }
 

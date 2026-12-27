@@ -129,6 +129,7 @@ export function SuiteSkeletonList({
 }
 
 interface SuiteEmptyStateProps {
+  illustration?: ReactNode;
   icon?: ReactNode;
   title: string;
   description?: ReactNode;
@@ -142,6 +143,7 @@ interface SuiteEmptyStateProps {
  * Uses the app icon when available so empty states feel native to each app.
  */
 export function SuiteEmptyState({
+  illustration,
   icon,
   title,
   description,
@@ -162,7 +164,9 @@ export function SuiteEmptyState({
         <div className="absolute -bottom-10 -right-10 h-40 w-40 rounded-full bg-ph-accent/10 blur-3xl" />
       </div>
       <div className="relative">
-        {icon ? (
+        {illustration ? (
+          <div className="mb-3">{illustration}</div>
+        ) : icon ? (
           <div className="mx-auto mb-4 inline-flex items-center justify-center rounded-[var(--ph-radius-surface)] border border-ph-border bg-ph-muted p-3 shadow-[var(--ph-shadow-control)]">
             {icon}
           </div>

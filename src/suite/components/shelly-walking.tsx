@@ -10,9 +10,10 @@ const SIZES = {
 
 const SHELLY_WALKING_CSS = `
 @keyframes shelly-walking-step {
-  0%, 100% { transform: translateY(0) scale(1.06, 0.94); }
-  35% { transform: translateY(-8px) scale(0.95, 1.07); }
-  65% { transform: translateY(-2px) scale(1.03, 0.98); }
+  0%, 80%, 100% { transform: none; }
+  26% { transform: scale(1.12, .88); }
+  48% { transform: translateY(-9px) scale(.93, 1.08); }
+  65% { transform: scale(1.035, .96); }
 }
 @keyframes shelly-walking-antenna {
   0%, 100% { transform: rotate(7deg); }
@@ -20,15 +21,15 @@ const SHELLY_WALKING_CSS = `
 }
 .shelly-walking-step {
   transform-origin: 368px 660px;
-  animation: shelly-walking-step 0.62s ease-in-out infinite;
+  animation: shelly-walking-step .9s ease-in-out infinite;
 }
 .shelly-walking-antenna-l {
   transform-origin: 174px 202px;
-  animation: shelly-walking-antenna 0.62s ease-in-out infinite;
+  animation: shelly-walking-antenna .9s ease-in-out infinite;
 }
 .shelly-walking-antenna-r {
   transform-origin: 232px 201px;
-  animation: shelly-walking-antenna 0.62s ease-in-out infinite reverse;
+  animation: shelly-walking-antenna .9s ease-in-out infinite reverse;
 }
 @media (prefers-reduced-motion: reduce) {
   .shelly-walking-step,
@@ -36,6 +37,9 @@ const SHELLY_WALKING_CSS = `
   .shelly-walking-antenna-r {
     animation: none !important;
   }
+}
+html[data-reduce-motion=true] :is(.shelly-walking-step, .shelly-walking-antenna-l, .shelly-walking-antenna-r) {
+  animation: none !important;
 }
 `;
 

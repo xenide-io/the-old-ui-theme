@@ -158,4 +158,23 @@ describe("Modal initial focus", () => {
     await user.keyboard("{Escape}");
     await waitFor(() => expect(trigger).toHaveFocus());
   });
+
+  it("restores body pointer events after a menu-launched dialog closes", async () => {
+    function Example() {
+      const [open, setOpen] = useState(true);
+      return (
+        <Modal open={open} title="Edit client" onClose={() => setOpen(false)}>
+          <button type="button" onClick={() => setOpen(false)}>
+            Save
+          </button>
+        </Modal>
+      );
+    }
+    render(<Example />);
+    document.body.style.pointerEvents = "none";
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() => {
+      expect(document.body.style.pointerEvents).toBe("");
+    });
+  });
 });

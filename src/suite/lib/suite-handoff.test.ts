@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
   SUITE_HANDOFF_COVER_ID,
+  SUITE_HANDOFF_LINK_PATH,
   SUITE_HANDOFF_STORAGE_KEY,
 } from "./app-transition";
 import {
@@ -101,6 +102,48 @@ describe("playSuiteHandoffEnter", () => {
     expect(document.querySelector("[data-suite-handoff-flight]")).toBeNull();
     expect(stage.style.visibility).toBe("");
     expect(avatar.isConnected).toBe(true);
+  });
+
+  it("reverse-morphs a jelly companion from the link rings before flying home", () => {
+    vi.useFakeTimers();
+    const cover = plantCover();
+    const centre = document.createElement("span");
+    centre.setAttribute("data-suite-handoff-companion", "");
+    centre.getBoundingClientRect = () => rect(688, 418, 64, 64);
+    cover.appendChild(centre);
+
+    const body =
+      "M14 9 C14 9 24 9 32 9 C40 9 50 9 50 9 C56.627 9 62 14.373 62 21 C62 21 62 32 62 32 C62 32 62 43 62 43 C62 49.627 56.627 55 50 55 C50 55 40 55 32 55 C24 55 14 55 14 55 C7.373 55 2 49.627 2 43 C2 43 2 32 2 32 C2 32 2 21 2 21 C2 14.373 7.373 9 14 9 Z";
+    const stage = document.createElement("div");
+    stage.setAttribute("data-test", "floating-assistant");
+    const avatar = document.createElement("span");
+    avatar.setAttribute("data-assistant-avatar", "");
+    avatar.innerHTML =
+      `<svg data-companion="dot"><g class="jelly-hop"><g class="jelly"><g><path d="${body}" fill="url(#j)" stroke="url(#r)" /><path class="jelly-glint" d="${body}" fill="url(#g)" /><g class="jelly-look"></g></g></g></g></svg>`;
+    avatar.getBoundingClientRect = () => rect(1300, 800, 56, 56);
+    stage.appendChild(avatar);
+    document.body.appendChild(stage);
+
+    vi.stubGlobal("Element", window.Element);
+    Element.prototype.animate ??= (() =>
+      ({
+        finished: Promise.resolve(),
+        cancel() {},
+      }) as unknown as Animation);
+    stubFlightAnimation();
+
+    playSuiteHandoffEnter();
+
+    const flight = document.querySelector("[data-suite-handoff-flight]");
+    expect(flight).not.toBeNull();
+    expect(stage.style.visibility).toBe("hidden");
+    const ghostBody = flight?.querySelector(
+      ".jelly path:not(.jelly-glint)",
+    );
+    expect(ghostBody?.getAttribute("d")).toBe(SUITE_HANDOFF_LINK_PATH);
+    expect(flight?.querySelector(".suite-handoff-dot")).not.toBeNull();
+
+    vi.runAllTimers();
   });
 
   it("unlocks the page when the cover never painted", () => {

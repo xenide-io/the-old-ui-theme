@@ -8,6 +8,7 @@
  */
 
 import {
+  SUITE_COMPANION_SHELL_PATHS,
   SUITE_HANDOFF_COVER_ID,
   SUITE_HANDOFF_LINK_DOT,
   SUITE_HANDOFF_LINK_PATH,
@@ -18,6 +19,7 @@ const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 const IRIS_OPEN_MS = 420;
 const REVERSE_MS = 340;
 const RETURN_MS = 520;
+const SVG_NS = "http://www.w3.org/2000/svg";
 
 function reducedMotion(): boolean {
   try {
@@ -43,19 +45,35 @@ function unlockBootPaint(): void {
   document.documentElement.style.backgroundColor = "";
 }
 
-
-
-function startReturnFlight(cover: HTMLElement): void {
+function startReturnFlight(cover: HTMLElement): boolean {
   if (
     typeof Element === "undefined" ||
     typeof Element.prototype.animate !== "function"
   ) {
-    return;
+    return false;
   }
-  const avatar = document.querySelector<HTMLElement>("[data-assistant-avatar]");
-  if (!avatar) return;
-  const avatarRect = avatar.getBoundingClientRect();
-  if (avatarRect.width < 8 || avatarRect.height < 8) return;
+  const visibleAvatar = document.querySelector<HTMLElement>(
+    "[data-assistant-avatar]",
+  );
+  const templateAvatar = document.querySelector<HTMLElement>(
+    "[data-suite-companion-template]",
+  );
+  const avatar = visibleAvatar ?? templateAvatar;
+  if (!avatar) return false;
+  const hasVisibleHome = Boolean(
+    visibleAvatar &&
+      window.getComputedStyle(visibleAvatar).visibility !== "hidden",
+  );
+  const measuredRect = avatar.getBoundingClientRect();
+  const avatarRect =
+    measuredRect.width >= 8 && measuredRect.height >= 8
+      ? measuredRect
+      : ({
+          left: window.innerWidth - 71,
+          top: window.innerHeight - 64,
+          width: 48,
+          height: 48,
+        } as DOMRect);
 
   const centre = cover.querySelector<HTMLElement>(
     "[data-suite-handoff-companion]",
@@ -69,9 +87,11 @@ function startReturnFlight(cover: HTMLElement): void {
       height: 64,
     } as DOMRect);
 
-  const stage = avatar.closest<HTMLElement>('[data-test="floating-assistant"]');
-  const hideNode = stage ?? avatar;
-  const previousVisibility = hideNode.style.visibility;
+  const stage = visibleAvatar?.closest<HTMLElement>(
+    '[data-test="floating-assistant"]',
+  );
+  const hideNode = hasVisibleHome ? (stage ?? visibleAvatar) : null;
+  const previousVisibility = hideNode?.style.visibility ?? "";
 
   const flight = document.createElement("div");
   flight.setAttribute("data-suite-handoff-flight", "");
@@ -81,7 +101,12 @@ function startReturnFlight(cover: HTMLElement): void {
 
   const ghost = avatar.cloneNode(true) as HTMLElement;
   ghost.removeAttribute("data-assistant-avatar");
+  ghost.removeAttribute("data-suite-companion-template");
   ghost.style.position = "absolute";
+  ghost.style.right = "";
+  ghost.style.bottom = "";
+  ghost.style.zIndex = "";
+  ghost.style.visibility = "visible";
   ghost.style.left = `${startRect.left}px`;
   ghost.style.top = `${startRect.top}px`;
   ghost.style.width = `${startRect.width}px`;
@@ -93,28 +118,34 @@ function startReturnFlight(cover: HTMLElement): void {
   ghost.querySelector("svg")?.setAttribute("width", "100%");
   ghost.querySelector("svg")?.setAttribute("height", "100%");
 
-  const clone = ghost.cloneNode(true) as HTMLElement;
-  clone.style.left = `${avatarRect.left}px`;
-  clone.style.top = `${avatarRect.top}px`;
-  clone.style.width = `${avatarRect.width}px`;
-  clone.style.height = `${avatarRect.height}px`;
-  clone.style.transform = "scale(.9)";
-  clone.style.opacity = "0";
-
-  flight.append(ghost, clone);
+  const clone = hasVisibleHome ? (ghost.cloneNode(true) as HTMLElement) : null;
+  if (clone) {
+    clone.style.left = `${avatarRect.left}px`;
+    clone.style.top = `${avatarRect.top}px`;
+    clone.style.width = `${avatarRect.width}px`;
+    clone.style.height = `${avatarRect.height}px`;
+    clone.style.transform = "scale(.9)";
+    clone.style.opacity = "0";
+    flight.append(ghost, clone);
+  } else {
+    flight.append(ghost);
+  }
   document.body.appendChild(flight);
-  hideNode.style.visibility = "hidden";
+  if (hideNode) hideNode.style.visibility = "hidden";
 
   const svg = ghost.querySelector<SVGSVGElement>("svg[data-companion]");
-  const body = svg?.querySelector<SVGPathElement>(
-    ".terminal-body > path:not(.friend-detail)",
-  );
-  const face = svg?.querySelector<SVGGElement>(".face-pose");
+  const body = svg?.querySelector<SVGPathElement>(SUITE_COMPANION_SHELL_PATHS);
+  const face = svg?.querySelector<SVGGElement>(".jelly-look, .face-pose");
   const glint = svg?.querySelector<SVGPathElement>(".jelly-glint");
   const originalPath = body?.getAttribute("d") ?? "";
   const startAsLink = Boolean(body && originalPath);
   if (body && originalPath) {
     svg?.querySelector(".friend-detail")?.remove();
+    ghost.querySelectorAll("style").forEach((style) => style.remove());
+    ghost.querySelectorAll<HTMLElement>(".jelly, .jelly-hop").forEach((node) => {
+      node.style.animation = "none";
+      node.style.transform = "none";
+    });
     body.setAttribute("d", SUITE_HANDOFF_LINK_PATH);
     glint?.setAttribute("d", SUITE_HANDOFF_LINK_PATH);
     face?.style.setProperty("opacity", "0");
@@ -124,14 +155,26 @@ function startReturnFlight(cover: HTMLElement): void {
       fill: "forwards",
     });
 
-    // The joined dot is the same gelatin as the body: fill, rim and glint.
-    const dot = document.createElementNS("http://www.w3.org/2000/svg", "g");
-    for (const source of [body, glint]) {
-      if (!source) continue;
-      const part = source.cloneNode(false) as SVGPathElement;
-      part.setAttribute("d", SUITE_HANDOFF_LINK_DOT);
-      dot.appendChild(part);
-    }
+    const dot = glint
+      ? (() => {
+          const group = document.createElementNS(SVG_NS, "g");
+          for (const source of [body, glint]) {
+            if (!source) continue;
+            const part = source.cloneNode(false) as SVGPathElement;
+            part.setAttribute("d", SUITE_HANDOFF_LINK_DOT);
+            group.appendChild(part);
+          }
+          return group;
+        })()
+      : (() => {
+          const ring = document.createElementNS(SVG_NS, "path");
+          ring.setAttribute("d", SUITE_HANDOFF_LINK_DOT);
+          ring.setAttribute("fill", body.getAttribute("fill") ?? "none");
+          ring.setAttribute("stroke", body.getAttribute("stroke") ?? "currentColor");
+          ring.setAttribute("stroke-width", "3.5");
+          ring.setAttribute("stroke-linejoin", "round");
+          return ring;
+        })();
     dot.classList.add("suite-handoff-dot");
     body.parentElement?.appendChild(dot);
     dot.animate([{ opacity: 1 }, { opacity: 0 }], {
@@ -142,7 +185,7 @@ function startReturnFlight(cover: HTMLElement): void {
 
     const timing = {
       duration: REVERSE_MS,
-      easing: "cubic-bezier(.34,1.56,.64,1)",
+      easing: "ease-in-out",
       fill: "forwards" as const,
     };
     try {
@@ -186,52 +229,55 @@ function startReturnFlight(cover: HTMLElement): void {
   }
 
   const startFlight = (): void => {
-  const dx =
-    avatarRect.left +
-    avatarRect.width / 2 -
-    (startRect.left + startRect.width / 2);
-  const dy =
-    avatarRect.top +
-    avatarRect.height / 2 -
-    (startRect.top + startRect.height / 2);
+    const dx =
+      avatarRect.left +
+      avatarRect.width / 2 -
+      (startRect.left + startRect.width / 2);
+    const dy =
+      avatarRect.top +
+      avatarRect.height / 2 -
+      (startRect.top + startRect.height / 2);
 
-  const fly = ghost.animate(
-    [
-      { transform: "translate(0px,0px) scale(.9)", opacity: 1 },
+    const fly = ghost.animate(
+      [
+        { transform: "translate(0px,0px) scale(.9)", opacity: 1 },
+        {
+          transform: `translate(${dx * 0.35}px,${dy * 0.35 - 18}px) scale(.96)`,
+          offset: 0.4,
+          opacity: 1,
+        },
+        { transform: `translate(${dx}px,${dy}px) scale(1)`, opacity: 0 },
+      ],
       {
-        transform: `translate(${dx * 0.35}px,${dy * 0.35 - 18}px) scale(.96)`,
-        offset: 0.4,
-        opacity: 1,
+        duration: RETURN_MS,
+        easing: "cubic-bezier(.22,1,.36,1)",
+        fill: "forwards",
       },
-      { transform: `translate(${dx}px,${dy}px) scale(1)`, opacity: 0 },
-    ],
-    {
-      duration: RETURN_MS,
-      easing: "cubic-bezier(.22,1,.36,1)",
-      fill: "forwards",
-    },
-  );
-  const materialise = clone.animate(
-    [
-      { opacity: 0, transform: "scale(.9)" },
-      { opacity: 0, offset: 0.55 },
-      { opacity: 1, transform: "scale(1)" },
-    ],
-    { duration: RETURN_MS, easing: "ease-out", fill: "forwards" },
-  );
+    );
+    const materialise = clone
+      ? clone.animate(
+          [
+            { opacity: 0, transform: "scale(.9)" },
+            { opacity: 0, offset: 0.55 },
+            { opacity: 1, transform: "scale(1)" },
+          ],
+          { duration: RETURN_MS, easing: "ease-out", fill: "forwards" },
+        )
+      : null;
 
-  void Promise.all([
-    fly.finished.catch(() => undefined),
-    materialise.finished.catch(() => undefined),
-  ]).finally(() => {
-    flight.remove();
-    hideNode.style.visibility = previousVisibility;
-  });
+    void Promise.all([
+      fly.finished.catch(() => undefined),
+      materialise ? materialise.finished.catch(() => undefined) : Promise.resolve(),
+    ]).finally(() => {
+      flight.remove();
+      if (hideNode) hideNode.style.visibility = previousVisibility;
+    });
   };
   window.setTimeout(
     startFlight,
     startAsLink ? Math.max(REVERSE_MS, IRIS_OPEN_MS) : 0,
   );
+  return true;
 }
 
 /**

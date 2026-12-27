@@ -76,7 +76,7 @@ export function SuiteNotificationBellStatus() {
         "Choose a workspace to see your notifications."
       ) : (
         <>
-          <SuiteEmptyArt scene="inbox" className="mb-1 h-14 w-24" />
+          <SuiteEmptyArt scene="inbox" compact className="mb-1" />
           <p className="font-medium text-ph-ink">You’re all caught up.</p>
           <p className="mt-1 text-ph-subtle">New workspace updates will appear here.</p>
         </>

@@ -45,7 +45,7 @@ export function SidePanel({
     <aside
       aria-label={label}
       className={cn(
-        "no-print fixed inset-y-0 right-0 z-40 flex w-full flex-col border-l border-ph-border bg-ph-surface shadow-xl",
+        "suite-docked-panel no-print fixed inset-y-0 right-0 z-40 flex w-full flex-col border-l border-ph-border bg-ph-surface shadow-xl",
         widthClassName,
         className,
       )}

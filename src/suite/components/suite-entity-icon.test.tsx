@@ -1,8 +1,14 @@
-import { cleanup, render } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { cleanup, render, waitFor } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { automaticEntityColour, SuiteEntityIcon } from "./suite-entity-icon";
+import { resetIconMonoCache, setPaletteUrl } from "@/suite/lib/palette-api";
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+  resetIconMonoCache();
+  setPaletteUrl(null);
+});
 
 describe("SuiteEntityIcon fallback", () => {
   it("uses a coloured folder only when no image was specified", () => {
@@ -16,7 +22,7 @@ describe("SuiteEntityIcon fallback", () => {
     );
     rerender(<SuiteEntityIcon label="Project" color="#123456" />);
     expect((container.firstChild as HTMLElement).style.color).toBe(
-      "color-mix(in oklab, #123456, #fff var(--suite-entity-lift, 0%))",
+      "var(--suite-entity-ink, color-mix(in oklab, #123456, #fff var(--suite-entity-lift, 0%)))",
     );
     rerender(
       <SuiteEntityIcon
@@ -63,7 +69,7 @@ describe("SuiteEntityIcon fallback", () => {
     // No <img>: the artwork is a mask painted with currentColor.
     expect(container.querySelector("img")).toBeNull();
     expect((container.firstChild as HTMLElement).style.color).toBe(
-      "var(--ph-text-primary)",
+      "var(--suite-entity-ink, var(--ph-text-primary))",
     );
     const mask = container.querySelector<HTMLElement>("[aria-hidden='true'].bg-current");
     expect(mask).not.toBeNull();
@@ -86,13 +92,21 @@ describe("SuiteEntityIcon fallback", () => {
     );
     expect(container.querySelector("img")).toBeNull();
     const mask = container.querySelector<HTMLElement>("[aria-hidden='true'].bg-current");
-    // Pages use the colour as-is (lift 0%); sidebars lift it to a pastel.
+    // Directories keep the tint; navigation can supply its monochrome ink.
     expect(mask!.style.backgroundColor).toBe(
-      "color-mix(in oklab, #123456, #fff var(--suite-entity-lift, 0%))",
+      "var(--suite-entity-ink, color-mix(in oklab, #123456, #fff var(--suite-entity-lift, 0%)))",
     );
   });
 
-  it("masks a tinted Palette icon instead of a server-baked colour so sidebars can lift it", () => {
+  it("keeps a coloured Palette icon in its own colours", async () => {
+    setPaletteUrl("https://palette.example.test");
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({ mono: false }),
+      }),
+    );
     const { container } = render(
       <SuiteEntityIcon
         label="Atlas"
@@ -101,9 +115,65 @@ describe("SuiteEntityIcon fallback", () => {
         imageUrl="https://media.xenide.io/svgrepo/akar-interface-icons/378698-shield.svg"
       />,
     );
+    // Until Palette answers, a line icon must not show its default black.
     expect(container.querySelector("img")).toBeNull();
-    const mask = container.querySelector<HTMLElement>("[aria-hidden='true'].bg-current");
-    expect(mask!.style.backgroundColor).toContain("#6366f1");
-    expect(mask!.style.backgroundColor).toContain("--suite-entity-lift");
+    await waitFor(() => {
+      expect(container.querySelector("img")).toHaveAttribute(
+        "src",
+        "https://media.xenide.io/svgrepo/akar-interface-icons/378698-shield.svg",
+      );
+    });
+    expect(container.querySelector(".bg-current")).toBeNull();
+  });
+
+  it("asks Palette about a saved line icon and paints it with the text colour", async () => {
+    setPaletteUrl("https://palette.example.test");
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({ mono: true }),
+      }),
+    );
+    const { container } = render(
+      <SuiteEntityIcon
+        label="Atlas"
+        imageUrl="https://media.xenide.io/svgrepo/akar-interface-icons/378739-trophy.svg"
+      />,
+    );
+    expect(container.querySelector("img")).toBeNull();
+    await waitFor(() => {
+      expect(container.querySelector(".bg-current")).not.toBeNull();
+    });
+    expect(container.querySelector("img")).toBeNull();
+  });
+
+  it("falls back to the direct SVG image when the Palette mask fails to load", async () => {
+    class FailingImage {
+      crossOrigin = "";
+      onerror: (() => void) | null = null;
+      set src(_value: string) {
+        queueMicrotask(() => this.onerror?.());
+      }
+    }
+    vi.stubGlobal("Image", FailingImage as unknown as typeof Image);
+
+    const { container } = render(
+      <SuiteEntityIcon
+        label="Shield"
+        color="#6366f1"
+        tinted
+        mono
+        imageUrl="https://media.xenide.io/svgrepo/akar-interface-icons/378698-shield.svg?mono=1"
+      />,
+    );
+
+    await waitFor(() => {
+      expect(container.querySelector("img")).toHaveAttribute(
+        "src",
+        "https://media.xenide.io/svgrepo/akar-interface-icons/378698-shield.svg",
+      );
+    });
+    expect(container.querySelector(".bg-current")).toBeNull();
   });
 });

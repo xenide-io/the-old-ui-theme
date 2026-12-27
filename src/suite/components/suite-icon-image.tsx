@@ -1,8 +1,13 @@
 "use client";
 
-import type { CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { cn } from "@/lib/cn";
-import { paletteMaskSrc } from "@/suite/lib/palette-api";
+import {
+  isPaletteMaskBroken,
+  markPaletteMaskBroken,
+  paletteIconBase,
+  paletteMaskSrc,
+} from "@/suite/lib/palette-api";
 
 /**
  * A Palette SVG.
@@ -10,6 +15,8 @@ import { paletteMaskSrc } from "@/suite/lib/palette-api";
  * Monochrome icons are drawn as a CSS mask so they inherit `currentColor` — dark
  * text in light mode, white in dark mode — instead of shipping a fixed colour.
  * Multi-colour artwork and Fluent emoji keep their `<img>` so nothing is flattened.
+ * If the Palette mask endpoint is unreachable, falls back to the direct `<img>`
+ * so sidebar/directory icons never disappear into an empty transparent mask.
  */
 export function SuiteIconImage({
   url,
@@ -28,13 +35,44 @@ export function SuiteIconImage({
   style?: CSSProperties;
   alt?: string;
 }) {
-  if (!mono) {
+  const mask = mono ? paletteMaskSrc(url) : "";
+  const [failedMask, setFailedMask] = useState<string | null>(() =>
+    mask && isPaletteMaskBroken(mask) ? mask : null,
+  );
+
+  useEffect(() => {
+    if (
+      !mask ||
+      mask === url ||
+      isPaletteMaskBroken(mask) ||
+      typeof Image === "undefined"
+    ) {
+      return;
+    }
+    let cancelled = false;
+    const probe = new Image();
+    probe.crossOrigin = "anonymous";
+    probe.onerror = () => {
+      markPaletteMaskBroken(mask);
+      if (!cancelled) setFailedMask(mask);
+    };
+    probe.src = mask;
+    return () => {
+      cancelled = true;
+    };
+  }, [mask, url]);
+
+  if (!mono || failedMask === mask) {
     return (
       // eslint-disable-next-line @next/next/no-img-element
-      <img src={url} alt={alt} className={className} style={style} />
+      <img
+        src={mono ? paletteIconBase(url) : url}
+        alt={alt}
+        className={cn(mono && "dark:invert", className)}
+        style={style}
+      />
     );
   }
-  const mask = paletteMaskSrc(url);
   return (
     <span
       aria-hidden="true"

@@ -7,7 +7,13 @@ import {
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { SuiteTeamSheet, weekdaySummary, type SuiteTeam } from "./suite-team";
+import {
+  SUITE_TEAM_APPS,
+  SuiteTeamList,
+  SuiteTeamSheet,
+  weekdaySummary,
+  type SuiteTeam,
+} from "./suite-team";
 
 afterEach(cleanup);
 
@@ -101,5 +107,28 @@ describe("SuiteTeamSheet", () => {
   it("summarises working days as a range when they are consecutive", () => {
     expect(weekdaySummary([0, 1, 2, 3, 4])).toBe("Mon–Fri");
     expect(weekdaySummary([0, 2, 4])).toBe("Mon, Wed, Fri");
+  });
+
+  it("renders actual suite app SVG icons and ShellHub label instead of favicons", () => {
+    expect(SUITE_TEAM_APPS.find((a) => a.key === "shelly")?.label).toBe(
+      "ShellHub",
+    );
+    const data = team(false);
+    data.members[0] = {
+      ...data.members[0],
+      apps: { turtletime: true, tides: true, kraken: true, shelly: true },
+    };
+    const { container } = render(<SuiteTeamList team={data} />);
+    const srcs = Array.from(
+      container.querySelectorAll<HTMLImageElement>(
+        '[aria-label*="Apps:"] img',
+      ),
+    ).map((img) => img.getAttribute("src"));
+    expect(srcs).toEqual([
+      "/turtletime-icon.svg",
+      "/tides-icon.svg",
+      "/kraken-icon.svg",
+      "/shellhub-icon.svg",
+    ]);
   });
 });

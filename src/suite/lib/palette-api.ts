@@ -204,6 +204,77 @@ export function paletteIconBase(url: string): string {
   return url.replace(/([?&])mono=1&?/, "$1").replace(/[?&]$/, "");
 }
 
+const ICON_PATH = /\/svgrepo\/([^/]+)\/([^/?#]+)\.svg/;
+const monoCache = new Map<string, boolean>();
+const monoPending = new Map<string, Promise<boolean>>();
+const brokenMasks = new Set<string>();
+
+export function isPaletteMaskBroken(maskUrl: string): boolean {
+  return brokenMasks.has(maskUrl);
+}
+
+export function markPaletteMaskBroken(maskUrl: string): void {
+  brokenMasks.add(maskUrl);
+}
+
+/** Palette collection and icon id from a media URL. */
+export function paletteIconIdentity(
+  url: string,
+): { collection: string; id: string } | null {
+  const match = paletteIconBase(url).match(ICON_PATH);
+  if (!match || match[1] === "fluent-emoji") return null;
+  return { collection: match[1], id: match[2] };
+}
+
+/**
+ * Whether this URL is single-colour, when that is already known.
+ * `null` means it is a Palette icon whose `mono` flag has not been read yet.
+ * Uploads and Fluent emoji are `false` — they keep their own colours.
+ */
+export function knownIconMono(url: string | null | undefined): boolean | null {
+  if (!url) return null;
+  if (!paletteIconIdentity(url)) return false;
+  if (hasMonoIcon(url)) return true;
+  const base = paletteIconBase(url);
+  return monoCache.has(base) ? monoCache.get(base)! : null;
+}
+
+/** Read Palette's `mono` flag for an icon saved before the URL carried the hint. */
+export function loadIconMono(url: string): Promise<boolean> {
+  const known = knownIconMono(url);
+  if (known !== null) return Promise.resolve(known);
+  const base = paletteIconBase(url);
+  const pending = monoPending.get(base);
+  if (pending) return pending;
+  const identity = paletteIconIdentity(base);
+  const request = (
+    identity
+      ? paletteGet<PaletteIcon>(
+          `/icons/${encodeURIComponent(identity.collection)}/${encodeURIComponent(identity.id)}`,
+        ).then((icon) => Boolean(icon.mono))
+      : Promise.resolve(false)
+  )
+    .then((mono) => {
+      monoCache.set(base, mono);
+      monoPending.delete(base);
+      return mono;
+    })
+    .catch(() => {
+      monoPending.delete(base);
+      // A line icon's SVG paints black. Follow the text colour if Palette
+      // cannot be asked; a later lookup can still correct a colour icon.
+      return true;
+    });
+  monoPending.set(base, request);
+  return request;
+}
+
+export function resetIconMonoCache(): void {
+  monoCache.clear();
+  monoPending.clear();
+  brokenMasks.clear();
+}
+
 /**
  * Same-origin URL for masking a single-colour icon.
  *

@@ -68,7 +68,7 @@ export const SUITE_APPS: readonly SuiteAppDefinition[] = [
     name: 'ShellHub',
     description: 'AI teammates',
     icon: '/shellhub-icon.svg',
-    landing: '/today',
+    landing: '/hub',
     baseUrlEnv: 'NEXT_PUBLIC_SHELLY_URL',
     baseUrlFallback: 'http://localhost:3004',
   },

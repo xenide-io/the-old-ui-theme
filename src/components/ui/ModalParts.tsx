@@ -101,14 +101,14 @@ export function ModalHeader({
     <div
       data-test="modal-header"
       className={cn(
-        "flex items-start justify-between gap-3 border-b border-ph-border px-5 py-4",
+        "ph-modal-frame-header flex shrink-0 items-start justify-between gap-3 border-b px-5 py-4",
         className,
       )}
     >
       <div className="min-w-0">
         <div className="mb-0.5 flex items-center gap-2">
           {icon}
-          <h2 id={titleId} className="text-lg font-semibold text-ph-ink">
+          <h2 id={titleId} className="text-lg leading-snug font-semibold text-ph-ink">
             {title}
           </h2>
         </div>
@@ -120,11 +120,11 @@ export function ModalHeader({
       </div>
       <Button
         type="button"
-        variant="secondary"
+        variant="ghost"
         shape="square"
         aria-label="Close"
         onClick={onClose}
-        className="min-h-[2.75rem] min-w-[2.75rem] sm:min-h-[2.3125rem] sm:min-w-[2.3125rem]"
+        className="min-h-11 min-w-11 p-0 sm:min-h-9 sm:min-w-9"
       >
         <IconClose className="h-3.5 w-3.5" aria-hidden />
       </Button>
@@ -165,7 +165,7 @@ export function ModalFooter({
     <div
       data-test="modal-footer"
       className={cn(
-        "flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-ph-border bg-ph-canvas px-5 py-3",
+        "ph-modal-frame-footer flex shrink-0 flex-wrap items-center justify-end gap-2 border-t px-5 py-3",
         className,
       )}
     >

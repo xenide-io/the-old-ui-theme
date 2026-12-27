@@ -31,7 +31,7 @@ export function appSwitcherMenuItemClass() {
 }
 
 export function isFramedAppMark(slug: string) {
-  return slug === "turtletime" || slug === "tides";
+  return slug === "turtletime";
 }
 
 export function AppSwitcherMark({

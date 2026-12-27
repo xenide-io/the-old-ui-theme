@@ -133,6 +133,42 @@ it("opens a full-height right drawer instead of a floating chat card", () => {
   });
 });
 
+it("docks the open panel inside the content card on a wide window", () => {
+  const listeners = new Set<() => void>();
+  vi.stubGlobal("matchMedia", (query: string) => ({
+    matches: query === "(min-width: 64rem)",
+    media: query,
+    addEventListener: (_type: string, listener: () => void) => {
+      listeners.add(listener);
+    },
+    removeEventListener: (_type: string, listener: () => void) => {
+      listeners.delete(listener);
+    },
+    addListener: (listener: () => void) => listeners.add(listener),
+    removeListener: (listener: () => void) => listeners.delete(listener),
+    dispatchEvent: () => true,
+  }));
+  const view = render(<SuiteFloatingAssistant {...props} open />);
+  const drawer = screen.getByRole("dialog", { name: "Kiki AI teammate" });
+  expect(drawer).toHaveAttribute("data-docked", "true");
+  expect(drawer.className).toContain("suite-docked-panel");
+  expect(drawer.style.top).toBe("calc(var(--suite-window-gap, 0.5rem) + 1px)");
+  expect(drawer.style.right).toBe("calc(var(--suite-window-gap, 0.5rem) + 1px)");
+  expect(drawer.style.bottom).toBe(
+    "calc(var(--suite-window-gap, 0.5rem) + 1px)",
+  );
+  expect(drawer.style.height).toBe("auto");
+  expect(drawer.style.width).toBe("420px");
+  expect(drawer.style.borderRadius).toContain("0.75rem");
+  expect(document.documentElement.style.getPropertyValue("--suite-assistant-dock")).toBe(
+    "420px",
+  );
+  view.unmount();
+  expect(
+    document.documentElement.style.getPropertyValue("--suite-assistant-dock"),
+  ).toBe("");
+});
+
 it("keeps chat interactive inside modal focus boundaries without losing its draft", async () => {
   const onClose = vi.fn();
   const onOpenChange = vi.fn();

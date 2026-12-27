@@ -7,7 +7,7 @@
   </defs>
   <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#bg)"/>
   <rect x="2" y="2" width="60" height="60" rx="15" fill="none" stroke="#0b2817" stroke-opacity="0.65" stroke-width="1.5"/>
-  <rect x="3.5" y="3.5" width="57" height="57" rx="13.5" fill="none" stroke="#ffffff" stroke-opacity="0.28" stroke-width="1.15"/>
+  <rect x="2.6" y="2.6" width="58.8" height="58.8" rx="14.4" fill="none" stroke="#ffffff" stroke-opacity="0.55" stroke-width="1.15"/>
   <g transform="translate(1 0) scale(0.94)">
     <path d="M53 39 L59 42 L53 45 Z" fill="#4e8f3a"/>
     <rect x="19" y="43" width="9" height="10" rx="4" fill="#57a83f"/>

@@ -287,30 +287,35 @@ export function TodayHero({
   brief,
   briefMeta,
   action,
+  illustration,
 }: {
   message?: ReactNode;
   /** AI / local focus brief under the greeting. */
   brief?: ReactNode;
   briefMeta?: ReactNode;
   action?: ReactNode;
+  illustration?: ReactNode;
 }) {
   return (
     <div className="flex min-w-0 flex-col gap-5 border-b border-ph-border-subtle pb-6 sm:flex-row sm:items-start sm:justify-between">
-      <div className="min-w-0 flex-1">
-        <p
-          key={typeof message === "string" ? message : "hero"}
-          className="today-hero max-w-2xl font-display text-lg font-semibold tracking-tight text-ph-ink sm:text-xl"
-        >
-          {message}
-        </p>
-        {brief ? (
-          <div className="mt-2 max-w-xl" data-test="today-focus-brief">
-            <p className="text-sm leading-relaxed text-ph-subtle">{brief}</p>
-            {briefMeta ? (
-              <p className="mt-1.5 text-xs text-ph-mutedtext">{briefMeta}</p>
-            ) : null}
-          </div>
-        ) : null}
+      <div className="flex min-w-0 flex-1 items-center gap-3">
+        {illustration}
+        <div className="min-w-0">
+          <p
+            key={typeof message === "string" ? message : "hero"}
+            className="today-hero max-w-2xl font-display text-lg font-semibold tracking-tight text-ph-ink sm:text-xl"
+          >
+            {message}
+          </p>
+          {brief ? (
+            <div className="mt-2 max-w-xl" data-test="today-focus-brief">
+              <p className="text-sm leading-relaxed text-ph-subtle">{brief}</p>
+              {briefMeta ? (
+                <p className="mt-1.5 text-xs text-ph-mutedtext">{briefMeta}</p>
+              ) : null}
+            </div>
+          ) : null}
+        </div>
       </div>
       {action ? <div className="w-full shrink-0 sm:w-72">{action}</div> : null}
     </div>
@@ -408,6 +413,7 @@ export function TodayPrimaryAction({
 }
 
 export function TodayEmptyAction({
+  illustration,
   title,
   description,
   actionLabel,
@@ -416,6 +422,7 @@ export function TodayEmptyAction({
   onClick,
   dataTest,
 }: {
+  illustration?: ReactNode;
   title: string;
   description?: string;
   actionLabel?: string;
@@ -429,6 +436,9 @@ export function TodayEmptyAction({
       className="rounded-[var(--ph-radius-surface)] border border-ph-border-subtle bg-ph-surface px-5 py-6 text-left"
       data-test={dataTest}
     >
+      {illustration ? (
+        <div className="mb-3 flex justify-center">{illustration}</div>
+      ) : null}
       <p className="text-sm font-semibold text-ph-ink">{title}</p>
       {description ? (
         <p className="mt-1.5 max-w-md text-sm leading-relaxed text-ph-subtle">
@@ -517,18 +527,12 @@ export function TodayAskAiCard({
   href?: string;
 }) {
   const classes = cn(
-    "suite-press group flex w-full items-start gap-3.5 rounded-[var(--ph-radius-surface)] border border-ph-border/70 bg-ph-surface px-4 py-3.5 text-left transition-[background-color,border-color,box-shadow] hover:border-ph-brand/35 hover:bg-[var(--ph-surface-hover)] hover:shadow-[var(--ph-shadow-raised)] focus-visible:outline-hidden focus-visible:shadow-[var(--ph-focus-halo)] sm:px-5",
+    "suite-press group flex w-full items-start rounded-[var(--ph-radius-surface)] border border-ph-border/70 bg-ph-surface px-4 py-3.5 text-left transition-[background-color,border-color,box-shadow] hover:border-ph-brand/35 hover:bg-[var(--ph-surface-hover)] hover:shadow-[var(--ph-shadow-raised)] focus-visible:outline-hidden focus-visible:shadow-[var(--ph-focus-halo)] sm:px-5",
     className,
   );
 
   const body = (
     <>
-      <img
-        src="/shellhub-icon.svg"
-        alt=""
-        aria-hidden
-        className="h-5 w-5 shrink-0 object-contain"
-      />
       <span className="min-w-0 flex-1">
         <span className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
           <span className="font-display text-sm font-bold tracking-tight text-ph-ink">

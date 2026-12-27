@@ -8,7 +8,7 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from "react";
-import { ArrowLeft, Ellipsis as MoreHorizontal, Plus, Ban as Prohibition, Search, Trash2 as Trash } from 'lucide-react';
+import { ArrowLeft, Ellipsis as MoreHorizontal, Plus, Search, Trash2 as Trash } from 'lucide-react';
 import {
   Alert,
   Button,
@@ -17,7 +17,6 @@ import {
   Input,
   Modal,
   Select,
-  Tooltip,
 } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { BrandSpinner } from "@/components/ui/BrandSpinner";
@@ -115,13 +114,11 @@ export const DIRECTORY_COLOURS: Array<[string, string]> = [
 function DirectoryIconPicker({
   preview,
   label,
-  color,
   onClear,
   onBrowse,
 }: {
   preview?: string | null;
   label?: string;
-  color?: string | null;
   onClear: () => void;
   onBrowse?: () => void;
 }) {
@@ -139,8 +136,6 @@ function DirectoryIconPicker({
           <SuiteEntityIcon
             imageUrl={preview}
             label={label}
-            color={color}
-            tinted
             className="h-10 w-10 text-base"
           />
           <span className="min-w-0 flex-1">
@@ -184,8 +179,6 @@ function DirectoryIcon({
     <SuiteEntityIcon
       imageUrl={item.icon_image}
       label={item.name}
-      color={item.color}
-      tinted
       className={compact ? "h-6 w-6 text-xs" : "h-8 w-8 text-sm"}
       roundedClass="rounded-[var(--ph-radius-control)]"
     />
@@ -586,6 +579,14 @@ export function SuiteClientsProjectsDirectory({
                         aria-selected={selected}
                         tabIndex={selected ? 0 : -1}
                         onClick={() => selectClient(client)}
+                        onDoubleClick={() => {
+                          if (canEdit && onUpdateClient) openEdit(client, 'client');
+                        }}
+                        title={
+                          canEdit && onUpdateClient
+                            ? 'Double-click to edit'
+                            : undefined
+                        }
                         onKeyDown={(event) => moveClientSelection(event, index)}
                         ref={(element) => {
                           clientButtonRefs.current[client.id] = element;
@@ -791,7 +792,14 @@ export function SuiteClientsProjectsDirectory({
                         "flex items-center rounded-[var(--ph-radius-control)] hover:bg-ph-canvas",
                         compact ? "gap-2 px-1" : "gap-3 px-2 py-1",
                       )}
-                      onClick={() => openEdit(project, "project")}
+                      onDoubleClick={() => {
+                        if (canEdit && onUpdateProject) openEdit(project, "project");
+                      }}
+                      title={
+                        canEdit && onUpdateProject
+                          ? "Double-click to edit"
+                          : undefined
+                      }
                     >
                       <button
                         type="button"
@@ -801,7 +809,9 @@ export function SuiteClientsProjectsDirectory({
                             ? "min-h-10 gap-2 py-1 [@media(pointer:coarse)]:min-h-11"
                             : "gap-3 py-1",
                         )}
-                        onClick={() => openEdit(project, "project")}
+                        onDoubleClick={() => {
+                          if (canEdit && onUpdateProject) openEdit(project, "project");
+                        }}
                       >
                         <DirectoryIcon item={project} compact={compact} />
                         <span className="min-w-0 flex-1">
@@ -949,84 +959,9 @@ export function SuiteClientsProjectsDirectory({
           <DirectoryIconPicker
             preview={preview}
             label={draft.name}
-            color={
-              draft.color ||
-              (!preview && editing?.kind.includes("project")
-                ? clients.find((client) => client.id === draftClientId)?.color
-                : undefined)
-            }
             onClear={clearImage}
             onBrowse={() => setLibraryOpen(true)}
           />
-          <div>
-            <span className="mb-1.5 block text-sm font-medium text-ph-ink">
-              Colour
-            </span>
-            <div className="flex flex-wrap items-center gap-2">
-              <Tooltip content="Match the client colour" side="bottom">
-              <button
-                type="button"
-                aria-label="Automatic colour"
-                aria-pressed={!draft.color}
-                onClick={() => setDraft({ ...draft, color: "" })}
-                className={cn(
-                  "flex h-8 w-8 items-center justify-center rounded-full border border-ph-border bg-ph-surface text-ph-mutedtext ring-offset-2",
-                  !draft.color && "ring-2 ring-ph-brand",
-                )}
-              >
-                <Prohibition className="h-4 w-4" aria-hidden />
-              </button>
-              </Tooltip>
-              {DIRECTORY_COLOURS.map(([color, name]) => (
-                <Tooltip key={color} content={name} side="bottom">
-                  <button
-                    type="button"
-                    aria-label={name}
-                    aria-pressed={draft.color === color}
-                    onClick={() => setDraft({ ...draft, color })}
-                    className={cn(
-                      "h-8 w-8 rounded-full ring-offset-2",
-                      draft.color === color && "ring-2 ring-ph-brand",
-                    )}
-                    style={{ backgroundColor: color }}
-                  />
-                </Tooltip>
-              ))}
-              <Tooltip content="Choose a custom colour" side="bottom">
-              <label
-                className={cn(
-                  "relative inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full ring-1 ring-ph-border ring-offset-2",
-                  !DIRECTORY_COLOURS.some(([color]) => color === draft.color) &&
-                    "ring-2 ring-ph-brand",
-                )}
-                style={{
-                  background:
-                    "conic-gradient(from 0deg, #ef4444, #f59e0b, #eab308, #22c55e, #06b6d4, #3b82f6, #8b5cf6, #ec4899, #ef4444)",
-                }}
-              >
-                <span className="flex h-4 w-4 items-center justify-center rounded-full bg-ph-surface">
-                  {DIRECTORY_COLOURS.some(([color]) => color === draft.color) ? (
-                    <Plus className="h-3 w-3 text-ph-ink" aria-hidden />
-                  ) : (
-                    <span
-                      className="h-2.5 w-2.5 rounded-full"
-                      style={{ backgroundColor: draft.color }}
-                    />
-                  )}
-                </span>
-                <input
-                  type="color"
-                  aria-label="Custom colour"
-                  value={draft.color || "#6366f1"}
-                  onChange={(event) =>
-                    setDraft({ ...draft, color: event.target.value })
-                  }
-                  className="sr-only"
-                />
-              </label>
-              </Tooltip>
-            </div>
-          </div>
           {editing?.kind.includes("project") ? (
             <Select
               label="Client"

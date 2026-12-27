@@ -309,4 +309,50 @@ describe("SuiteIntegrationPicker", () => {
       expect.objectContaining({ id: "google-calendar" }),
     );
   });
+
+  it("keeps standard modal body flex-bounded and shows empty state plus catalogue warning", async () => {
+    const user = userEvent.setup();
+
+    render(
+      <SuiteIntegrationPicker
+        open
+        catalogWarning="Composio rejected this server's IP address (104.28.226.109) because it is not in the API key's IP allowlist."
+        items={[
+          {
+            id: "google-calendar",
+            label: "Google Calendar",
+            description: "Events and scheduling",
+            bridgeTargets: ["shellstack"],
+          },
+        ]}
+        onClose={vi.fn()}
+        onConnect={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByRole("status")).toHaveTextContent("104.28.226.109");
+    expect(
+      document.querySelector(
+        '[data-test="suite-integration-picker-google-calendar-app-shellstack"]',
+      ),
+    ).not.toBeNull();
+    const viewport = document.querySelector(
+      '[data-test="suite-integration-picker-viewport"]',
+    );
+    expect(viewport).toHaveClass("flex-1", "min-h-0", "overflow-y-auto");
+    expect(viewport?.closest(".ph-modal-body")).toHaveClass(
+      "!flex",
+      "min-h-0",
+      "flex-1",
+      "flex-col",
+    );
+
+    await user.type(
+      screen.getByRole("textbox", { name: "Search apps" }),
+      "notion",
+    );
+    expect(screen.getByText("No matching apps found")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Reset filters" }));
+    expect(screen.getByText("Google Calendar")).toBeInTheDocument();
+  });
 });

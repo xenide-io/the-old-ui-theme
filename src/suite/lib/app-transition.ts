@@ -3,8 +3,8 @@
  *
  * The suite apps live on different origins, so the browser replaces the whole
  * document. The floating companion travels to the centre, adopts the
- * destination app's companion palette, and an iris closes in that palette's
- * surface colour. No app icon or glyph is used.
+ * destination app's companion palette, morphs into two paired gelatin spheres,
+ * and an iris closes in the destination app's chrome wash.
  */
 
 import type { SuiteAppSlug } from "./apps";
@@ -44,11 +44,12 @@ export const SUITE_COMPANION_PALETTES: Record<
     dark: { bg: "#ffd60a", fg: "#2a2000", accents: ["#fff0a0", "#ffe14d", "#ffb340"] },
   },
   shelly: {
-    light: { bg: "#ffae93", fg: "#4a1607", accents: ["#c43e1c", "#ff7a50", "#f2b34a"] },
-    // Vice City: hot-pink jelly with a cyan-to-sunset rim.
+    // Vice City: pink jelly with a cyan-to-sunset rim.
+    light: { bg: "#ffa5cb", fg: "#3c1029", accents: ["#c2187a", "#34b8d4", "#ffb35c"] },
     dark: { bg: "#ff6fb1", fg: "#2a0718", accents: ["#5ce1ff", "#ffb35c", "#ff8fd0"] },
   },
 };
+
 const PALETTES = SUITE_COMPANION_PALETTES;
 
 /** Matches each destination index.html cover so the document swap is seamless. */
@@ -57,10 +58,10 @@ const SURFACES: Record<
   Record<SuiteColourMode, string>
 > = {
   shellstack: { light: "#f5f7fd", dark: "#111015" },
-  tides: { light: "#80397b", dark: "#1a1720" },
-  turtletime: { light: "#207346", dark: "#151716" },
-  kraken: { light: "#2f2f31", dark: "#1e1e1e" },
-  shelly: { light: "#211538", dark: "#140f24" },
+  tides: { light: "#f5f0fa", dark: "#1a1720" },
+  turtletime: { light: "#eef4f0", dark: "#151716" },
+  kraken: { light: "#f5f5f7", dark: "#1e1e1e" },
+  shelly: { light: "#f6eff8", dark: "#140f24" },
 };
 
 /** Multi-stop ambient washes matching each destination app's chrome atmosphere.
@@ -77,25 +78,25 @@ const BACKGROUNDS: Record<
   },
   tides: {
     light:
-      "radial-gradient(52% 48% at 18% 14%, rgb(184 96 178 / 0.34), transparent 70%), radial-gradient(46% 46% at 82% 36%, rgb(228 138 208 / 0.2), transparent 72%), radial-gradient(54% 52% at 84% 88%, rgb(74 20 70 / 0.34), transparent 72%), #80397b",
+      "radial-gradient(52% 48% at 18% 14%, rgb(184 96 178 / 0.16), transparent 70%), radial-gradient(46% 46% at 82% 36%, rgb(228 138 208 / 0.14), transparent 72%), radial-gradient(50% 48% at 50% 88%, rgb(128 57 123 / 0.1), transparent 72%), #f5f0fa",
     dark:
       "radial-gradient(50% 48% at 22% 18%, rgb(155 71 149 / 0.28), transparent 70%), radial-gradient(48% 48% at 80% 80%, rgb(192 139 232 / 0.16), transparent 72%), #1a1720",
   },
   turtletime: {
     light:
-      "radial-gradient(52% 48% at 18% 14%, rgb(58 166 106 / 0.3), transparent 70%), radial-gradient(46% 46% at 82% 34%, rgb(229 138 18 / 0.2), transparent 72%), radial-gradient(54% 52% at 84% 88%, rgb(14 54 32 / 0.34), transparent 72%), #207346",
+      "radial-gradient(52% 48% at 18% 14%, rgb(58 166 106 / 0.16), transparent 70%), radial-gradient(46% 46% at 82% 34%, rgb(129 201 149 / 0.15), transparent 72%), radial-gradient(50% 48% at 50% 88%, rgb(32 115 70 / 0.1), transparent 72%), #eef4f0",
     dark:
       "radial-gradient(50% 48% at 22% 18%, rgb(32 115 70 / 0.28), transparent 70%), radial-gradient(48% 48% at 80% 80%, rgb(240 154 54 / 0.16), transparent 72%), #151716",
   },
   kraken: {
     light:
-      "radial-gradient(48% 46% at 50% 34%, rgb(255 214 10 / 0.22), transparent 70%), radial-gradient(48% 48% at 16% 84%, rgb(240 138 0 / 0.14), transparent 72%), radial-gradient(54% 52% at 86% 88%, rgb(18 18 20 / 0.34), transparent 72%), #2f2f31",
+      "radial-gradient(48% 46% at 50% 34%, rgb(255 214 10 / 0.16), transparent 70%), radial-gradient(48% 48% at 18% 82%, rgb(240 180 40 / 0.1), transparent 72%), #f5f5f7",
     dark:
       "radial-gradient(48% 46% at 50% 36%, rgb(255 214 10 / 0.2), transparent 70%), radial-gradient(48% 48% at 20% 84%, rgb(224 168 0 / 0.12), transparent 72%), #1e1e1e",
   },
   shelly: {
     light:
-      "radial-gradient(52% 48% at 14% 12%, rgb(255 95 168 / 0.3), transparent 70%), radial-gradient(46% 48% at 86% 46%, rgb(92 225 255 / 0.16), transparent 72%), radial-gradient(52% 48% at 16% 88%, rgb(255 150 70 / 0.24), transparent 72%), #211538",
+      "radial-gradient(52% 48% at 14% 12%, rgb(236 72 153 / 0.16), transparent 70%), radial-gradient(46% 48% at 86% 46%, rgb(56 189 248 / 0.1), transparent 72%), radial-gradient(52% 48% at 16% 88%, rgb(168 85 247 / 0.12), transparent 72%), #f6eff8",
     dark:
       "radial-gradient(52% 48% at 14% 12%, rgb(255 95 168 / 0.28), transparent 70%), radial-gradient(46% 48% at 86% 46%, rgb(92 225 255 / 0.16), transparent 72%), radial-gradient(52% 48% at 16% 88%, rgb(255 150 70 / 0.2), transparent 72%), #140f24",
   },
@@ -110,7 +111,7 @@ export function suiteJellyStops(palette: SuiteTransitionPalette): [string, strin
   ];
 }
 
-/** The destination app canvas, used behind the iris rather than a companion tint. */
+/** The destination app surface, used behind the iris. */
 export function suiteTransitionSurface(
   app: SuiteTransitionSlug,
   mode: SuiteColourMode = readSuiteColourMode(),
@@ -126,7 +127,7 @@ export function suiteTransitionBackground(
   return BACKGROUNDS[app][mode];
 }
 
-/** Light-mode surface colours for callers that only need one value. */
+/** Light-mode companion colours for callers that only need one value. */
 export const APP_TRANSITION_COLOURS: Record<SuiteTransitionSlug, string> = {
   shellstack: PALETTES.shellstack.light.bg,
   tides: PALETTES.tides.light.bg,
@@ -147,6 +148,14 @@ export const SUITE_HANDOFF_LINK_PATH =
   "M13.393 16.393 C16.206 13.580 20.022 12.000 24.000 12.000 C27.978 12.000 31.794 13.580 34.607 16.393 C35.534 17.320 36.335 18.365 36.990 19.500 C38.307 21.780 39.000 24.367 39.000 27.000 C39.000 29.633 38.307 32.220 36.990 34.500 C36.335 35.635 35.534 36.680 34.607 37.607 C31.794 40.420 27.978 42.000 24.000 42.000 C20.022 42.000 16.206 40.420 13.393 37.607 C12.466 36.680 11.665 35.635 11.010 34.500 C9.693 32.220 9.000 29.633 9.000 27.000 C9.000 24.367 9.693 21.780 11.010 19.500 C11.665 18.365 12.466 17.320 13.393 16.393 Z";
 export const SUITE_HANDOFF_LINK_DOT =
   "M29.393 26.393 C32.206 23.580 36.022 22.000 40.000 22.000 C43.978 22.000 47.794 23.580 50.607 26.393 C51.534 27.320 52.335 28.365 52.990 29.500 C54.307 31.780 55.000 34.367 55.000 37.000 C55.000 39.633 54.307 42.220 52.990 44.500 C52.335 45.635 51.534 46.680 50.607 47.607 C47.794 50.420 43.978 52.000 40.000 52.000 C36.022 52.000 32.206 50.420 29.393 47.607 C28.466 46.680 27.665 45.635 27.010 44.500 C25.693 42.220 25.000 39.633 25.000 37.000 C25.000 34.367 25.693 31.780 27.010 29.500 C27.665 28.365 28.466 27.320 29.393 26.393 Z";
+
+/** Direct shell paths only — never match `<path>` elements inside `.jelly-look` or `.face-pose`. */
+export const SUITE_COMPANION_SHELL_PATHS =
+  ".jelly > g > path:not(.friend-detail):not(.jelly-glint), .jelly > path:not(.friend-detail):not(.jelly-glint), .terminal-body > path:not(.friend-detail):not(.jelly-glint)";
+const SUITE_COMPANION_ALL_SHELL_PATHS =
+  ".jelly > g > path:not(.friend-detail), .jelly > path:not(.friend-detail), .terminal-body > path:not(.friend-detail)";
+const SUITE_COMPANION_GLINT_PATHS =
+  ".jelly > g > path.jelly-glint, .jelly > path.jelly-glint, .terminal-body > path.jelly-glint";
 
 export const SUITE_HANDOFF_STORAGE_KEY = "suite:handoff";
 export const SUITE_HANDOFF_COVER_ID = "suite-handoff-cover";
@@ -210,15 +219,6 @@ function isVisible(node: HTMLElement | null): boolean {
   return window.getComputedStyle(node).visibility !== "hidden";
 }
 
-function squareAround(rect: DOMRect, size: number): Box {
-  return {
-    left: rect.left + rect.width / 2 - size / 2,
-    top: rect.top + rect.height / 2 - size / 2,
-    width: size,
-    height: size,
-  };
-}
-
 let handoffGradientId = 0;
 
 type JellyIds = { rim: string; jelly: string; glint: string };
@@ -261,6 +261,7 @@ function jellyBlob(d: string, ids: JellyIds): SVGGElement {
   body.setAttribute("stroke-width", "2.5");
   body.setAttribute("stroke-linejoin", "round");
   const glint = document.createElementNS(SVG_NS, "path");
+  glint.classList.add("jelly-glint");
   glint.setAttribute("d", d);
   glint.setAttribute("fill", `url(#${ids.glint})`);
   group.append(body, glint);
@@ -284,7 +285,7 @@ function paintCompanion(
   const { defs, ids } = jellyDefs(palette);
   svg.prepend(defs);
   svg
-    .querySelectorAll<SVGPathElement>(".terminal-body > path:not(.friend-detail)")
+    .querySelectorAll<SVGPathElement>(SUITE_COMPANION_ALL_SHELL_PATHS)
     .forEach((path) => {
       if (path.classList.contains("jelly-glint")) {
         path.setAttribute("fill", `url(#${ids.glint})`);
@@ -295,8 +296,11 @@ function paintCompanion(
         path.setAttribute("fill", `url(#${ids.jelly})`);
         path.setAttribute("fill-opacity", ".92");
       }
-      if (path.getAttribute("stroke")) {
+      if (path.getAttribute("stroke") && path.getAttribute("stroke") !== "none") {
         path.setAttribute("stroke", `url(#${ids.rim})`);
+        path.setAttribute("stroke-opacity", ".9");
+        path.setAttribute("stroke-width", "2.5");
+        path.setAttribute("stroke-linejoin", "round");
       }
     });
   return ids;
@@ -319,55 +323,75 @@ function connectionMark(palette: SuiteTransitionPalette): SVGSVGElement {
 
 function morphPath(node: SVGPathElement, to: string): void {
   const from = node.getAttribute("d") ?? "";
-  try {
-    node
-      .animate([{ d: `path("${from}")` }, { d: `path("${to}")` }], {
-        duration: MORPH_MS,
-        easing: "cubic-bezier(.34,1.56,.64,1)",
-        fill: "forwards",
-      })
-      .finished.then(() => node.setAttribute("d", to))
-      .catch(() => node.setAttribute("d", to));
-  } catch {
-    node.setAttribute("d", to);
+  if (from && typeof node.animate === "function") {
+    try {
+      node
+        .animate([{ d: `path("${from}")` }, { d: `path("${to}")` }], {
+          duration: MORPH_MS,
+          easing: "cubic-bezier(.34,1.56,.64,1)",
+          fill: "forwards",
+        })
+        .finished.then(() => node.setAttribute("d", to))
+        .catch(() => node.setAttribute("d", to));
+      return;
+    } catch {
+      /* fallback below */
+    }
   }
+  node.setAttribute("d", to);
 }
 
-/** Plays the terminal-avatar `connecting` change: body morphs, face hides. */
+/** Plays the companion `connecting` change at screen centre: body morphs into 2 paired gelatin spheres, face hides. */
 function morphToConnection(root: HTMLElement, palette: SuiteTransitionPalette) {
   const svg = root.querySelector<SVGSVGElement>("svg[data-companion]");
   if (!svg) return;
+  root.querySelectorAll("style").forEach((style) => style.remove());
+  root.querySelectorAll<HTMLElement>(".jelly, .jelly-hop").forEach((node) => {
+    node.style.animation = "none";
+    node.style.transform = "none";
+  });
   const ids = paintCompanion(root, palette);
   if (!ids) return;
   const holder = root.firstElementChild as HTMLElement | null;
   holder?.style.setProperty("filter", jellyGlow(palette));
 
   const [body, existingDot] = Array.from(
-    svg.querySelectorAll<SVGPathElement>(
-      ".terminal-body > path:not(.friend-detail):not(.jelly-glint)",
-    ),
+    svg.querySelectorAll<SVGPathElement>(SUITE_COMPANION_SHELL_PATHS),
   );
   if (body) morphPath(body, SUITE_HANDOFF_LINK_PATH);
-  const glint = svg.querySelector<SVGPathElement>(".jelly-glint");
-  if (glint) morphPath(glint, SUITE_HANDOFF_LINK_PATH);
-  svg.querySelector<SVGGElement>(".face-pose")?.animate?.(
-    [{ opacity: 1 }, { opacity: 0 }],
-    { duration: 180, fill: "forwards" },
+  const [glint, existingDotGlint] = Array.from(
+    svg.querySelectorAll<SVGPathElement>(SUITE_COMPANION_GLINT_PATHS),
   );
-  svg.querySelector(".friend-detail")?.remove();
+  if (glint) morphPath(glint, SUITE_HANDOFF_LINK_PATH);
+
+  const face = svg.querySelector<SVGGElement>(".jelly-look, .face-pose");
+  if (face) {
+    if (typeof face.animate === "function") {
+      face.animate([{ opacity: 1 }, { opacity: 0 }], {
+        duration: 180,
+        fill: "forwards",
+      });
+    } else {
+      face.style.opacity = "0";
+    }
+  }
+  svg.querySelectorAll(".friend-detail").forEach((node) => node.remove());
 
   if (existingDot) {
     morphPath(existingDot, SUITE_HANDOFF_LINK_DOT);
+    if (existingDotGlint) morphPath(existingDotGlint, SUITE_HANDOFF_LINK_DOT);
     existingDot.classList.add("suite-handoff-dot");
     return;
   }
   const dot = jellyBlob(SUITE_HANDOFF_LINK_DOT, ids);
   dot.classList.add("suite-handoff-dot");
   (body?.parentElement ?? svg).appendChild(dot);
-  dot.animate?.([{ opacity: 0 }, { opacity: 1 }], {
-    duration: 220,
-    fill: "forwards",
-  });
+  if (typeof dot.animate === "function") {
+    dot.animate([{ opacity: 0 }, { opacity: 1 }], {
+      duration: 220,
+      fill: "forwards",
+    });
+  }
 }
 
 function companionStage(
@@ -381,6 +405,16 @@ function companionStage(
   if (avatar) {
     const clone = avatar.cloneNode(true) as HTMLElement;
     clone.removeAttribute("data-assistant-avatar");
+    clone.removeAttribute("data-suite-companion-template");
+    clone.style.position = "relative";
+    clone.style.left = "";
+    clone.style.top = "";
+    clone.style.right = "";
+    clone.style.bottom = "";
+    clone.style.zIndex = "";
+    clone.style.visibility = "visible";
+    clone.style.opacity = "1";
+    clone.style.transform = "";
     clone.style.width = "100%";
     clone.style.height = "100%";
     clone.style.display = "grid";
@@ -412,33 +446,52 @@ export function startSuiteAppTransition(
 
   const palette = suiteTransitionPalette(app);
   const background = suiteTransitionBackground(app);
+  const flight = document.querySelector<HTMLElement>(
+    "[data-suite-handoff-flight]",
+  );
+  const flightGhost =
+    flight?.firstElementChild instanceof HTMLElement &&
+    flight.firstElementChild.querySelector("svg[data-companion]")
+      ? flight.firstElementChild
+      : null;
   const avatar = document.querySelector<HTMLElement>("[data-assistant-avatar]");
-  const trigger = document.querySelector<HTMLElement>(
-    '[data-test="app-switcher-trigger"]',
+  const template = document.querySelector<HTMLElement>(
+    "[data-suite-companion-template]",
   );
   const companionVisible = isVisible(avatar);
-  const anchor = companionVisible ? avatar : trigger;
+  const companionSource =
+    (isVisible(flightGhost) ? flightGhost : null) ??
+    (companionVisible ? avatar : null) ??
+    (avatar?.querySelector("svg[data-companion]") ? avatar : null) ??
+    (template?.querySelector("svg[data-companion]") ? template : null);
+  const hasCompanion = Boolean(companionSource);
   const stage =
     companionVisible && avatar
       ? avatar.closest<HTMLElement>('[data-test="floating-assistant"]')
       : null;
-  const rect = anchor?.getBoundingClientRect();
-  const box: Box =
-    companionVisible && rect
+  const rawRect = companionSource?.getBoundingClientRect();
+  const validRect =
+    rawRect && rawRect.width >= 8 && rawRect.height >= 8 ? rawRect : null;
+  const box: Box = validRect
+    ? {
+        left: validRect.left,
+        top: validRect.top,
+        width: validRect.width,
+        height: validRect.height,
+      }
+    : hasCompanion
       ? {
-          left: rect.left,
-          top: rect.top,
-          width: rect.width,
-          height: rect.height,
+          left: window.innerWidth - 71,
+          top: window.innerHeight - 64,
+          width: 48,
+          height: 48,
         }
-      : rect
-        ? squareAround(rect, COMPANION_SIZE)
-        : {
-            left: window.innerWidth - 88,
-            top: window.innerHeight - 88,
-            width: COMPANION_SIZE,
-            height: COMPANION_SIZE,
-          };
+      : {
+          left: window.innerWidth - 88,
+          top: window.innerHeight - 88,
+          width: COMPANION_SIZE,
+          height: COMPANION_SIZE,
+        };
 
   const overlay = document.createElement("div");
   overlay.id = OVERLAY_ID;
@@ -449,7 +502,7 @@ export function startSuiteAppTransition(
   vehicle.setAttribute("data-suite-handoff-vehicle", "");
   vehicle.style.cssText = `position:fixed;left:${box.left}px;top:${box.top}px;width:${box.width}px;height:${box.height}px;display:grid;place-items:center;transform-origin:50% 50%;will-change:transform;z-index:1;`;
 
-  const source = companionStage(avatar, palette, false);
+  const source = companionStage(companionSource, palette, false);
   source.style.position = "relative";
   source.style.left = "0";
   source.style.top = "0";
@@ -467,15 +520,26 @@ export function startSuiteAppTransition(
   document.body.appendChild(overlay);
   document.getElementById("root")?.setAttribute("inert", "");
 
-  const hideNode = companionVisible ? (stage ?? avatar) : null;
-  const previousVisibility = hideNode?.style.visibility ?? "";
-  if (hideNode) hideNode.style.visibility = "hidden";
+  const hidden: Array<{ node: HTMLElement; visibility: string }> = [];
+  const conceal = (node: HTMLElement | null) => {
+    if (!node || hidden.some((entry) => entry.node === node)) return;
+    hidden.push({ node, visibility: node.style.visibility });
+    node.style.visibility = "hidden";
+  };
+  if (flight) conceal(flight);
+  if (companionVisible) conceal(stage ?? avatar);
 
   const dx = window.innerWidth / 2 - (box.left + box.width / 2);
   const dy = window.innerHeight / 2 - (box.top + box.height / 2);
   const scale = Math.min(1.18, Math.max(1, 64 / Math.max(box.width, 1)));
   const lift = app === "tides" || app === "shelly" ? -34 : -22;
   const tilt = app === "kraken" ? -14 : app === "turtletime" ? 10 : -7;
+
+  const settle = (animation: Promise<void>, limit: number) =>
+    Promise.race([
+      animation,
+      new Promise<void>((resolve) => window.setTimeout(resolve, limit)),
+    ]);
 
   let ready = Promise.resolve();
   if (typeof vehicle.animate === "function") {
@@ -500,7 +564,10 @@ export function startSuiteAppTransition(
         fill: "forwards",
       },
     );
-    ready = walk.finished.catch(() => undefined).then(() => {
+    ready = settle(
+      walk.finished.then(() => undefined).catch(() => undefined),
+      WALK_MS + 80,
+    ).then(() => {
       vehicle.style.transform = `translate(${dx}px,${dy}px) scale(${scale})`;
     });
   } else {
@@ -513,8 +580,10 @@ export function startSuiteAppTransition(
     if (covered) return;
     covered = true;
     await new Promise((resolve) => window.setTimeout(resolve, CENTER_HOLD_MS));
-    morphToConnection(source, palette);
-    await new Promise((resolve) => window.setTimeout(resolve, MORPH_MS));
+    if (hasCompanion) {
+      morphToConnection(source, palette);
+      await new Promise((resolve) => window.setTimeout(resolve, MORPH_MS));
+    }
     // Keep the joined-link companion above the iris so it survives the cut.
     vehicle.style.zIndex = "3";
 
@@ -525,25 +594,27 @@ export function startSuiteAppTransition(
     const radius =
       Math.ceil(Math.hypot(window.innerWidth, window.innerHeight) / 2) + 24;
     if (typeof disc.animate === "function") {
-      await disc
-        .animate(
-          [
-            { clipPath: "circle(0px at 50% 50%)" },
-            { clipPath: `circle(${radius}px at 50% 50%)` },
-          ],
-          {
-            duration: IRIS_CLOSE_MS,
-            easing: "cubic-bezier(.4,0,.2,1)",
-            fill: "forwards",
-          },
-        )
-        .finished.catch(() => undefined);
+      const close = disc.animate(
+        [
+          { clipPath: "circle(0px at 50% 50%)" },
+          { clipPath: `circle(${radius}px at 50% 50%)` },
+        ],
+        {
+          duration: IRIS_CLOSE_MS,
+          easing: "cubic-bezier(.4,0,.2,1)",
+          fill: "forwards",
+        },
+      );
+      await settle(
+        close.finished.then(() => undefined).catch(() => undefined),
+        IRIS_CLOSE_MS + 80,
+      );
     }
     disc.style.clipPath = `circle(${radius}px at 50% 50%)`;
   };
 
   const cancel = (): void => {
-    if (hideNode) hideNode.style.visibility = previousVisibility;
+    for (const entry of hidden) entry.node.style.visibility = entry.visibility;
     document.getElementById("root")?.removeAttribute("inert");
     overlay.remove();
   };

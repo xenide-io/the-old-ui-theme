@@ -23,7 +23,7 @@ import {
   type SheetSelectOption,
 } from "@/components/ui/Sheet";
 import { cn } from "@/lib/cn";
-import { SuiteAppIcon } from "../icons";
+import { SUITE_APP_MAP } from "../lib/apps";
 import { SuitePerson } from "./suite-person-avatar";
 
 export type SuiteTeamApp = "turtletime" | "tides" | "kraken" | "shelly";
@@ -89,8 +89,33 @@ export const SUITE_TEAM_APPS: Array<{ key: SuiteTeamApp; label: string }> = [
   { key: "turtletime", label: "TurtleTime" },
   { key: "tides", label: "Tides" },
   { key: "kraken", label: "Kraken" },
-  { key: "shelly", label: "Shelly" },
+  { key: "shelly", label: "ShellHub" },
 ];
+
+function TeamAppLogo({
+  app,
+  size = 20,
+}: {
+  app: SuiteTeamApp;
+  size?: number;
+}) {
+  const def = SUITE_APP_MAP[app];
+  return (
+    <img
+      src={def.icon}
+      alt=""
+      aria-hidden="true"
+      width={size}
+      height={size}
+      decoding="async"
+      className={cn(
+        "shrink-0 rounded-[5px] object-contain",
+        app === "turtletime" && "drop-shadow-[0_1px_2px_rgb(0_0_0/0.2)]",
+      )}
+      style={{ width: size, height: size }}
+    />
+  );
+}
 
 const ICON = "h-4 w-4";
 const ROLES: Record<SuiteTeamRole, SheetSelectOption> = {
@@ -122,7 +147,7 @@ const ROLE_OPTIONS = [ROLES.member, ROLES.editor, ROLES.admin];
 const APP_OPTIONS: SheetMultiOption[] = SUITE_TEAM_APPS.map((app) => ({
   value: app.key,
   label: app.label,
-  icon: <SuiteAppIcon app={app.key} size={16} />,
+  icon: <TeamAppLogo app={app.key} size={16} />,
 }));
 const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const DAY_OPTIONS: SheetMultiOption[] = DAYS.map((label, value) => ({
@@ -162,7 +187,7 @@ function RoleLabel({ member }: { member: SuiteTeamMember }) {
 function AppIcons({ member }: { member: SuiteTeamMember }) {
   return (
     <span
-      className="flex items-center gap-1"
+      className="flex items-center gap-1.5"
       aria-label={`Apps: ${enabledApps(member)
         .map((a) => a.label)
         .join(", ")}`}
@@ -170,7 +195,7 @@ function AppIcons({ member }: { member: SuiteTeamMember }) {
       {enabledApps(member).map((app) => (
         <Tooltip key={app.key} content={`${app.label} access`} side="top">
           <span className="inline-flex">
-            <SuiteAppIcon app={app.key} size={20} />
+            <TeamAppLogo app={app.key} size={20} />
           </span>
         </Tooltip>
       ))}
