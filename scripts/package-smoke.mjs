@@ -6,12 +6,13 @@ import { fileURLToPath } from "node:url";
 
 const packageRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const packageJson = JSON.parse(readFileSync(path.join(packageRoot, "package.json"), "utf8"));
-const packed = JSON.parse(
+const packOutput = JSON.parse(
   execFileSync("npm", ["pack", "--dry-run", "--json"], {
     cwd: packageRoot,
     encoding: "utf8",
   }),
-)[0];
+);
+const packed = Array.isArray(packOutput) ? packOutput[0] : packOutput[packageJson.name];
 const packedPaths = new Set(packed.files.map(({ path: filePath }) => filePath));
 
 const expectedFiles = [
