@@ -16,7 +16,6 @@ import {
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { Tooltip } from '@/components/ui/Tooltip';
 import { cn } from '@/lib/cn';
-import { SuiteIconImage } from '@/suite/components/suite-icon-image';
 import { trackSuiteEvent } from '@/lib/suite-analytics';
 
 const PAGE_SIZE = 60;
@@ -47,7 +46,8 @@ export function SuitePaletteLibrary({
   const [tab, setTab] = useState(
     selectedUrl?.includes('/svgrepo/') && !selectedUrl.includes('/fluent-emoji/') ? 'icons' : 'emoji',
   );
-  const [collections, setCollections] = useState<PaletteCollection[]>([]);
+  const [collections, setCollections] = useState<PaletteCollection[] | null>(null);
+  const [collectionsError, setCollectionsError] = useState(false);
   const [collection, setCollection] = useState('');
   const [style, setStyle] = useState('');
   const [group, setGroup] = useState(PALETTE_EMOJI_GROUPS[0]?.value ?? '');
@@ -66,34 +66,42 @@ export function SuitePaletteLibrary({
   const pagePending = useRef(false);
   const [dragging, setDragging] = useState(false);
   const panelId = useId();
-  const query = tab === 'icons' ? queries.icons : queries.emoji;
   const emoji = tab === 'emoji';
+  const query = emoji ? queries.emoji : queries.icons;
+  const term = query.trim().toLowerCase();
   const label = emoji ? 'emoji' : 'icons';
-  const searching = query.trim().length > 0;
   const visibleCollections = useMemo(
-    () => [...collections].filter((item) => !style || item.style === style)
+    () => (collections ?? []).filter((item) => !style || item.style === style)
       .sort((a, b) => a.name.localeCompare(b.name)),
     [collections, style],
   );
   // Each tab opens on one real category. Only a search spans the whole library,
   // so the picker never requests an "everything" grid.
   const activeCollection = collection || visibleCollections[0]?.slug || '';
+  const browseCollection = tab === 'icons' && !term ? activeCollection : '';
+  const waitingForCollections = tab === 'icons' && !term && !collections && !collectionsError;
+  const browseFailed = tab === 'icons' && !term && !collections && collectionsError;
+  const emojiGroup = emoji && !term ? group : undefined;
+  const includeVariations = emoji && variations;
+  const searchStyle = tab === 'icons' && term ? style || undefined : undefined;
+  const loadingResults = loading || waitingForCollections;
 
   useEffect(() => {
-    if (tab !== 'icons') return;
+    if (tab !== 'icons' || collections) return;
     let cancelled = false;
+    setCollectionsError(false);
     fetchPaletteIcons().then((library) => {
       if (!cancelled) setCollections(library.collections);
-    }).catch((cause) => {
-      if (!cancelled) setError(cause instanceof Error ? cause.message : 'Could not load collections.');
+    }).catch(() => {
+      if (!cancelled) setCollectionsError(true);
     });
     return () => { cancelled = true; };
-  }, [tab, retry]);
+  }, [tab, retry, collections]);
 
   useEffect(() => {
     if (tab === 'upload') return;
     let cancelled = false;
-    setLoading(page === 1);
+    setLoading(page === 1 && !browseFailed);
     setLoadingMore(page > 1);
     setError(null);
     if (page === 1) {
@@ -102,35 +110,30 @@ export function SuitePaletteLibrary({
       pagePending.current = false;
       scrollRef.current?.scrollTo?.({ top: 0 });
     }
-    const timer = setTimeout(async () => {
+    if (waitingForCollections || browseFailed) return;
+
+    async function loadPage() {
       try {
-        let next: PaletteIcon[];
-        let count: number;
+        let next: PaletteIcon[] = [];
+        let count = 0;
         if (tab === 'emoji') {
           const result = await fetchPaletteEmojis({
-            q: query.trim() || undefined, group: searching ? undefined : group || undefined,
-            include_variations: variations, page, size: PAGE_SIZE,
+            q: term || undefined, group: emojiGroup,
+            include_variations: includeVariations, page, size: PAGE_SIZE,
           });
           next = result.results;
           count = result.total;
-        } else if (query.trim()) {
+        } else if (term) {
           const result = await findPaletteIcons({
-            q: query.trim(), collection: undefined, style: style || undefined,
+            q: term, collection: undefined, style: searchStyle,
             limit: PAGE_SIZE, offset: (page - 1) * PAGE_SIZE,
           });
           next = result.results;
           count = result.total;
-        } else if (activeCollection) {
-          const result = await fetchPaletteCollection(activeCollection, { page, size: PAGE_SIZE });
+        } else if (browseCollection) {
+          const result = await fetchPaletteCollection(browseCollection, { page, size: PAGE_SIZE });
           next = result.icons;
           count = result.count;
-        } else {
-          // Before collections resolve, previews keep the grid small and varied.
-          next = [...new Map(visibleCollections
-            .flatMap((item) => item.preview.map((url) => ({
-              id: url, name: item.name, tags: [], url,
-            }))).map((item) => [item.url, item])).values()].slice(0, 120);
-          count = next.length;
         }
         if (cancelled) return;
         setItems((current) => page === 1 ? next : [...current, ...next]);
@@ -138,22 +141,56 @@ export function SuitePaletteLibrary({
       } catch (cause) {
         if (!cancelled) setError(cause instanceof Error ? cause.message : 'Could not load the library.');
       } finally {
-        pagePending.current = false;
-        if (!cancelled) { setLoading(false); setLoadingMore(false); }
+        if (!cancelled) {
+          pagePending.current = false;
+          setLoading(false);
+          setLoadingMore(false);
+        }
       }
-    }, query.trim() ? 250 : 0);
+    }
+    const timer = term && page === 1 ? setTimeout(loadPage, 250) : undefined;
+    if (timer === undefined) void loadPage();
     return () => { cancelled = true; clearTimeout(timer); };
-  }, [tab, query, searching, group, variations, activeCollection, style, visibleCollections, page, retry]);
+  }, [tab, term, emojiGroup, includeVariations, browseCollection, searchStyle, waitingForCollections, browseFailed, page, retry]);
+
+  useEffect(() => {
+    const root = scrollRef.current;
+    if (!root) return;
+    const previews = root.querySelectorAll<HTMLImageElement>('img[data-palette-src]:not([src])');
+    if (!previews.length) return;
+    const loadPreview = (image: HTMLImageElement) => { image.src = image.dataset.paletteSrc!; };
+    if (typeof IntersectionObserver === 'undefined') {
+      previews.forEach(loadPreview);
+      return;
+    }
+
+    // Keep the buttons available for keyboard navigation; only fetch artwork
+    // for the viewport and the next row or two.
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        loadPreview(entry.target as HTMLImageElement);
+        observer.unobserve(entry.target);
+      }
+    }, { root, rootMargin: '32px 0px' });
+    previews.forEach((image) => observer.observe(image));
+    return () => observer.disconnect();
+  }, [items, loadingResults, tab]);
 
   // Infinite scroll: the next page loads as the grid approaches its end.
   const loadNextPage = useCallback(() => {
     const element = scrollRef.current;
-    if (!element || pagePending.current || loading || loadingMore) return;
-    if (items.length >= total) return;
+    if (!element || pagePending.current || loadingResults || loadingMore || error) return;
+    if (!items.length || items.length >= total) return;
     if (element.scrollHeight - element.scrollTop - element.clientHeight > 200) return;
     pagePending.current = true;
     setPage((value) => value + 1);
-  }, [items.length, total, loading, loadingMore]);
+  }, [items.length, total, loadingResults, loadingMore, error]);
+
+  useEffect(() => {
+    const viewport = scrollRef.current;
+    if (viewport?.clientHeight && viewport.scrollHeight <= viewport.clientHeight) loadNextPage();
+  }, [loadNextPage]);
 
   function chooseFile(file?: File | null) {
     if (file) onUpload?.(file);
@@ -176,6 +213,8 @@ export function SuitePaletteLibrary({
     event.preventDefault();
     buttons[Math.max(0, Math.min(next, buttons.length - 1))]?.focus();
   }
+
+  const selectedBase = selectedUrl ? paletteIconBase(selectedUrl) : '';
 
   return (
     <div className="min-w-0 space-y-4" data-test="palette-icon-library" data-selected-url={selectedUrl || ''}>
@@ -268,11 +307,11 @@ export function SuitePaletteLibrary({
                 </>
               )}
             </div>
-            <div ref={scrollRef} onScroll={loadNextPage} data-test="palette-scroll" aria-busy={loading || loadingMore}
+            <div ref={scrollRef} onScroll={loadNextPage} data-test="palette-scroll" aria-busy={loadingResults || loadingMore}
               className="h-64 overflow-y-auto overscroll-contain rounded-xl border border-ph-border bg-ph-muted/20 p-2 sm:h-72">
-              {loading ? (
+              {loadingResults ? (
                 <div role="status" className="flex h-full items-center justify-center text-sm text-ph-mutedtext">Loading {label}…</div>
-              ) : error && !items.length ? (
+              ) : (browseFailed || error) && !items.length ? (
                 <div role="alert" className="flex h-full flex-col items-center justify-center gap-3 px-4 text-center text-sm text-ph-mutedtext">
                   <p>Could not load {label}. Please try again.</p>
                   <button type="button" className="ph-btn" onClick={() => setRetry((value) => value + 1)}>Try again</button>
@@ -287,8 +326,7 @@ export function SuitePaletteLibrary({
                 <div onKeyDown={moveInGrid} className="grid grid-cols-[repeat(auto-fill,minmax(2.75rem,1fr))] gap-1.5">
                   {items.map((item, index) => {
                     // A picked mono icon stores the URL with the `mono` hint.
-                    const selected =
-                      Boolean(selectedUrl) && paletteIconBase(selectedUrl!) === item.url;
+                    const selected = selectedBase === item.url;
                     return <Tooltip key={item.url} content={item.name} side="bottom">
                       <button type="button" data-palette-pick aria-label={`Use ${item.name}`} aria-pressed={selected}
                         tabIndex={focused === index ? 0 : -1} onFocus={() => setFocused(index)}
@@ -303,7 +341,10 @@ export function SuitePaletteLibrary({
                           selected
                             ? 'border-[var(--ph-selected-border)] bg-[var(--ph-selected-bg)]'
                             : 'border-ph-border/60 bg-ph-surface hover:border-ph-brand hover:bg-ph-muted/40')}>
-                        <SuiteIconImage url={item.url} mono={item.mono} className="h-7 w-7 object-contain" />
+                        {/* Previews use the CDN directly; saved icons retain their mono hint. */}
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img data-palette-src={item.url} alt="" decoding="async"
+                          className={cn('h-7 w-7 object-contain', item.mono && 'brightness-0 dark:invert')} />
                         {selected ? <Check className="absolute right-0.5 top-0.5 h-3 w-3 rounded-full bg-ph-surface text-ph-brand" aria-hidden /> : null}
                       </button>
                     </Tooltip>;
@@ -314,7 +355,7 @@ export function SuitePaletteLibrary({
               {error && items.length ? <p role="alert" className="p-2 text-sm text-ph-danger">Could not load more. <button type="button" onClick={() => setRetry((value) => value + 1)}>Try again</button></p> : null}
             </div>
             <div role="status" className="flex items-center justify-between gap-2 text-xs text-ph-mutedtext">
-              <span>{loading ? 'Finding your next icon…' : `${items.length} of ${total.toLocaleString()} ${label}`}</span>
+              <span>{loadingResults ? 'Finding your next icon…' : `${items.length} of ${total.toLocaleString()} ${label}`}</span>
               <span>{emoji ? 'Microsoft Fluent' : 'SVG library'}</span>
             </div>
           </>

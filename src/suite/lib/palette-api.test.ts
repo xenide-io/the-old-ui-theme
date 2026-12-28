@@ -24,6 +24,23 @@ describe('Palette client', () => {
     expect(paletteIconSrc('/uploads/icon.png', '#ef4444')).toBe('/uploads/icon.png');
     expect(paletteIconSrc('https://media.xenide.io/svgrepo/office/folder.svg', '#ef4444')).toContain('/render?');
   });
+
+  it('shares concurrent icon searches and caches successes, but retries failures', async () => {
+    const results = { results: [], total: 0, query: 'test', limit: 60 };
+    const fetch = vi.fn()
+      .mockRejectedValueOnce(new Error('Offline'))
+      .mockResolvedValue({ ok: true, json: async () => results });
+    vi.stubGlobal('fetch', fetch);
+    setPaletteUrl('https://cache.example.test/api/palette');
+
+    await expect(findPaletteIcons({ q: 'test' })).rejects.toThrow('Offline');
+    const first = findPaletteIcons({ q: 'test' });
+    const second = findPaletteIcons({ q: 'test' });
+    expect(first).toBe(second);
+    await expect(first).resolves.toBe(results);
+    await expect(findPaletteIcons({ q: 'test' })).resolves.toBe(results);
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
 });
 
 describe('monochrome icon hints', () => {

@@ -2,7 +2,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SuitePaletteLibrary } from './suite-palette-library';
-import { fetchPaletteEmojis, findPaletteIcons } from '@/suite/lib/palette-api';
+import { fetchPaletteCollection, fetchPaletteEmojis, findPaletteIcons } from '@/suite/lib/palette-api';
 
 vi.mock('@/suite/lib/palette-api', () => ({
   fetchPaletteIcons: vi.fn().mockResolvedValue({ collections: [{
@@ -21,7 +21,10 @@ vi.mock('@/suite/lib/palette-api', () => ({
   ],
 }));
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
 beforeEach(() => {
   vi.clearAllMocks();
   vi.mocked(fetchPaletteEmojis).mockResolvedValue({ total: 1, page: 1, page_size: 60, results: [{
@@ -130,6 +133,49 @@ describe('SuitePaletteLibrary', () => {
     await waitFor(() => expect(fetchPaletteEmojis).toHaveBeenLastCalledWith(expect.objectContaining({ page: 2 })));
     expect(await screen.findByRole('button', { name: 'Use Party popper' })).toBeVisible();
     expect(screen.getByRole('button', { name: 'Use First' })).toBeVisible();
+  });
+
+  it('only requests artwork near the scroll viewport and still allows keyboard selection', async () => {
+    const observe = vi.fn();
+    let intersect!: (entries: Pick<IntersectionObserverEntry, 'isIntersecting' | 'target'>[]) => void;
+    vi.stubGlobal('IntersectionObserver', class {
+      constructor(callback: typeof intersect) { intersect = callback; }
+      observe = observe;
+      unobserve = vi.fn();
+      disconnect = vi.fn();
+    });
+    const url = 'https://media.example/svgrepo/office/arrow.svg';
+    vi.mocked(fetchPaletteCollection).mockResolvedValueOnce({
+      slug: 'office', name: 'Office', category: 'Interface', style: 'line',
+      blurb: '', count: 2, page: 1, page_size: 60,
+      icons: [
+        { id: 'arrow', name: 'Arrow', url, mono: true, tags: [] },
+        { id: 'folder', name: 'Folder', url: '/folder.svg', tags: [] },
+      ],
+    });
+    const user = userEvent.setup();
+    const onPick = vi.fn();
+    render(<SuitePaletteLibrary onPick={onPick} selectedUrl={url} />);
+    const arrow = await screen.findByRole('button', { name: 'Use Arrow' });
+    const folder = screen.getByRole('button', { name: 'Use Folder' });
+    const arrowImage = arrow.querySelector('img')!;
+    const folderImage = folder.querySelector('img')!;
+    expect(observe).toHaveBeenCalledWith(folderImage);
+    expect(arrowImage).not.toHaveAttribute('src');
+    expect(folderImage).not.toHaveAttribute('src');
+
+    const reveal = (image: HTMLImageElement) => intersect([{ isIntersecting: true, target: image }]);
+    reveal(arrowImage);
+    expect(arrowImage).toHaveAttribute('src', url);
+    expect(folderImage).not.toHaveAttribute('src');
+
+    arrow.focus();
+    await user.keyboard('{ArrowRight}');
+    expect(folder).toHaveFocus();
+    reveal(folderImage);
+    expect(folderImage).toHaveAttribute('src', '/folder.svg');
+    await user.keyboard('{Enter}');
+    expect(onPick).toHaveBeenCalledWith({ url: '/folder.svg', name: 'Folder' });
   });
 
   it('offers a retry after a failed request', async () => {

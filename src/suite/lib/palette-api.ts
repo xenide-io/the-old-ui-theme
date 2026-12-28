@@ -135,19 +135,28 @@ async function paletteGet<T>(
 }
 
 const cache = new Map<string, { expires: number; value: unknown }>();
+const pendingRequests = new Map<string, Promise<unknown>>();
 
-async function paletteGetCached<T>(
+function paletteGetCached<T>(
   path: string,
   params: Record<string, string | number | boolean> | undefined,
   ttlMs: number,
 ): Promise<T> {
   const key = `${paletteUrl()}${path}?${toQuery(params)}`;
-  const now = Date.now();
   const hit = cache.get(key);
-  if (hit && hit.expires > now) return hit.value as T;
-  const value = await paletteGet<T>(path, params);
-  cache.set(key, { expires: now + ttlMs, value });
-  return value;
+  if (hit && hit.expires > Date.now()) return Promise.resolve(hit.value as T);
+  const pending = pendingRequests.get(key);
+  if (pending) return pending as Promise<T>;
+
+  const request = paletteGet<T>(path, params).then((value) => {
+    cache.delete(key);
+    cache.set(key, { expires: Date.now() + ttlMs, value });
+    // Bound the number of cached search terms and scroll pages in a long session.
+    if (cache.size > 100) cache.delete(cache.keys().next().value!);
+    return value;
+  }).finally(() => pendingRequests.delete(key));
+  pendingRequests.set(key, request);
+  return request;
 }
 
 export function fetchPaletteLibrary(options?: {
@@ -177,7 +186,7 @@ export function findPaletteIcons(options: {
   limit?: number;
   offset?: number;
 }): Promise<{ query: string; total: number; limit: number; results: PaletteHit[] }> {
-  return paletteGet('/icons/search', options);
+  return paletteGetCached('/icons/search', options, 60_000);
 }
 
 /**

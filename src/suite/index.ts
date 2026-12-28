@@ -305,6 +305,7 @@ export {
   type PaletteEmoji,
   type PaletteLibrary,
 } from "./lib/palette-api";
+export { usePaletteEmojiSearch } from "./lib/use-palette-emoji-search";
 export {
   SUITE_ANALYTICS_EVENT,
   subscribeSuiteAnalytics,
